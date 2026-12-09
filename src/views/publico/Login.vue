@@ -11,13 +11,14 @@ const auth = useAuthStore()
 const form = reactive({ correo: '', password: '' })
 const error = ref(null)
 const enviando = ref(false)
+const mostrarPassword=ref(false)
 
 async function enviar() {
   enviando.value = true
   error.value = null
   try {
     await auth.iniciarSesion(form.correo, form.password)
-    router.push(route.query.redirect || '/')
+    router.push(auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':route.query.redirect || '/')
   } catch (e) {
     error.value = e
   } finally {
@@ -40,7 +41,7 @@ async function enviar() {
         </div>
         <div class="field">
           <label for="password">Contraseña</label>
-          <input id="password" v-model="form.password" type="password" required autocomplete="current-password" />
+          <input id="password" v-model="form.password"  :type="mostrarPassword?'text':'password'" required autocomplete="current-password" /><button type="button" class="btn btn-ghost" :aria-pressed="mostrarPassword" @click="mostrarPassword=!mostrarPassword">{{mostrarPassword?'Ocultar contraseña':'Ver contraseña'}}</button>
         </div>
         <button type="submit" class="btn btn-primary" :disabled="enviando" style="width:100%; justify-content:center;">
           {{ enviando ? 'Ingresando…' : 'Ingresar' }}
