@@ -6,6 +6,8 @@ import '@coreui/coreui/dist/css/coreui.min.css'
 import './styles/tokens.css'
 import './styles/theme-motion.css'
 import './styles/brand-v2.css'
+import './styles/layout-identity.css'
+import './styles/home-experience.css'
 
 // Evita el destello del tema incorrecto antes de montar Vue.
 try {
