@@ -14,6 +14,9 @@ const error = ref(null)
 const departamentos = ref([])
 const aperturaEl = ref(null)
 const heroVisible = ref(true)
+const experienciasEl = ref(null)
+const experienciasVisible = ref(false)
+let observadorExperiencias = null
 let observadorHero = null
 
 const filtros = reactive({
@@ -52,6 +55,10 @@ onMounted(async () => {
     observadorHero = new IntersectionObserver(([entrada]) => { heroVisible.value = entrada.isIntersecting }, { threshold: 0.05 })
     observadorHero.observe(aperturaEl.value)
   }
+  if (typeof IntersectionObserver !== 'undefined' && experienciasEl.value) {
+    observadorExperiencias = new IntersectionObserver(([entrada]) => { if(entrada.isIntersecting) { experienciasVisible.value = true; observadorExperiencias?.disconnect() } }, { threshold: 0.08 })
+    observadorExperiencias.observe(experienciasEl.value)
+  } else experienciasVisible.value = true
   cargar()
   try {
     departamentos.value = await ubicaciones.departamentos()
@@ -60,19 +67,19 @@ onMounted(async () => {
   }
 })
 
-onUnmounted(() => observadorHero?.disconnect())
+onUnmounted(() => {observadorHero?.disconnect();observadorExperiencias?.disconnect()})
 
 watch(() => filtros.page, cargar)
 </script>
 <template>
 <div class="viajes">
 <section ref="aperturaEl" class="apertura-wrap" :class="{ 'hero-activo': heroVisible }"><div class="container apertura">
-  <div class="introduccion"><div class="detalle-linea" aria-hidden="true"></div><h1>Bolivia, <em>más cerca.</em></h1><p>Encuentra tu próxima aventura. Explora experiencias de operadores locales y descubre Bolivia a tu manera.</p><a href="#experiencias" class="enlace">Explorar experiencias <span aria-hidden="true">→</span></a></div>
-  <figure class="portada" v-if="portada"><img :src="urlArchivo(portada.imagen_portada)" :alt="portada.nombre" fetchpriority="high"/><figcaption><RouterLink :to="{name:'paquete-detalle',params:{id:portada.id_paquete}}">{{portada.nombre}} <span aria-hidden="true">↗</span></RouterLink></figcaption></figure>
-  <div v-else class="portada-texto"><span>Tu próximo viaje empieza aquí.</span><p>Elige un destino y encuentra experiencias disponibles.</p></div>
+  <div class="introduccion"><div class="detalle-linea" aria-hidden="true"></div><h1>Bolivia, <em>más cerca.</em></h1><p>Encuentra tu próxima aventura. Explora experiencias de operadores locales y descubre Bolivia a tu manera.</p><a href="#experiencias" class="enlace">Explorar experiencias <span aria-hidden="true">→</span></a><div class="hero-manifiesto"><span>Rutas que inspiran</span><i aria-hidden="true"></i><span>Historias que conectan</span></div></div>
+  <figure class="portada" v-if="portada"><span class="portada-chip">Bolivia te espera</span><img :src="urlArchivo(portada.imagen_portada)" :alt="portada.nombre" fetchpriority="high"/><figcaption><RouterLink :to="{name:'paquete-detalle',params:{id:portada.id_paquete}}">{{portada.nombre}} <span aria-hidden="true">↗</span></RouterLink></figcaption></figure>
+  <div v-else class="portada-texto"><span class="portada-sol" aria-hidden="true"></span><span class="portada-cumbre" aria-hidden="true"></span><span class="portada-texto__titulo">Cada destino cuenta una historia.</span><p>Elige un destino y encuentra experiencias disponibles.</p></div>
   <form class="busqueda" @submit.prevent="explorar"><label>¿Qué te gustaría hacer?<input v-model="filtros.q" type="search" placeholder="Destino o experiencia"/></label><label>¿A dónde quieres ir?<select v-model="filtros.id_departamento"><option value="">Toda Bolivia</option><option v-for="d in departamentos" :key="d.id_departamento" :value="d.id_departamento">{{d.nombre}}</option></select></label><button class="btn btn-primary" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg> Buscar viajes</button></form>
 </div></section>
-<section id="experiencias" class="container experiencias"><div class="linea-decorativa" aria-hidden="true"><span></span><span></span><span></span></div>
+<section id="experiencias" ref="experienciasEl" class="container experiencias" :class="{ 'experiencias-visible': experienciasVisible }"><div class="linea-decorativa" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="destinos" aria-label="Filtrar destinos"><button :class="{activo:!filtros.id_departamento}" @click="filtros.id_departamento='';buscar()">Todos los destinos</button><button v-for="d in departamentos" :key="d.id_departamento" :class="{activo:filtros.id_departamento===d.id_departamento}" @click="filtros.id_departamento=d.id_departamento;buscar()">{{d.nombre}}</button></div>
 <div class="resultados"><div><h2>Encuentra tu próxima aventura</h2><p v-if="!cargando">{{total}} experiencias disponibles</p></div><label>Ordenar por<select v-model="filtros.orden" @change="buscar"><option value="recientes">Más recientes</option><option value="precio_asc">Menor precio</option><option value="precio_desc">Mayor precio</option></select></label></div>
 <AlertaError :error="error"/>
