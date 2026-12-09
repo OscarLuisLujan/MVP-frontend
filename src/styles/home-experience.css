@@ -69,3 +69,20 @@
 @media(max-width:800px){.app-shell[data-role][data-theme] .busqueda{margin-top:0}.app-shell[data-role][data-theme] .introduccion h1{font-size:clamp(2.8rem,9vw,4.1rem)!important}.app-shell[data-role][data-theme] .portada-sol{width:145px;height:145px}.app-shell[data-role][data-theme] .hero-manifiesto{margin-top:16px}}
 @media(max-width:440px){.app-shell[data-role][data-theme] .introduccion em{white-space:normal}.app-shell[data-role][data-theme] .portada-texto__titulo{font-size:2rem!important}}
 @media(prefers-reduced-motion:reduce){.app-shell[data-role][data-theme] .viaje:hover{transform:none}.app-shell[data-role][data-theme] .experiencias:not(.experiencias-visible) .resultados{opacity:1;transform:none}}
+
+.app-shell[data-role][data-theme] .viajes{background:var(--color-bg);color:var(--color-ink)}
+.app-shell[data-role][data-theme] .viajes .apertura-wrap.panoramica{background:#373768;isolation:isolate;padding:60px 0 75px;overflow:hidden}
+.app-shell[data-role][data-theme="dark"] .viajes .apertura-wrap.panoramica{background:#211f3c}
+.app-shell[data-role][data-theme] .panoramica::before,.app-shell[data-role][data-theme] .panoramica::after{display:none}
+.app-shell[data-role][data-theme] .panoramica .paisaje{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#37376888,#373768ee),url('/branding/paisaje-andino.svg') center bottom/cover no-repeat;pointer-events:none}
+.app-shell[data-role][data-theme] .panoramica .apertura{display:flex;flex-direction:column;gap:30px;max-width:1160px;padding:0 24px}
+.app-shell[data-role][data-theme] .panoramica .introduccion{text-align:center;padding:0;max-width:850px}
+.app-shell[data-role][data-theme] .panoramica .hero-kicker{display:block;color:#fbd7ce;font-size:.8rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin-bottom:15px}
+.app-shell[data-role][data-theme] .panoramica .introduccion h1{color:#fff!important;font-family:Outfit,sans-serif!important;font-size:clamp(2.4rem,5vw,4.4rem)!important;max-width:none;line-height:1.08!important;margin:0}
+.app-shell[data-role][data-theme] .panoramica .introduccion p{color:#fff!important;max-width:65ch;margin:16px auto 0}
+.app-shell[data-role][data-theme] .panoramica .busqueda{width:100%;margin:0;display:grid;grid-template-columns:1fr 1fr auto;gap:16px;background:var(--color-surface)!important;border:1px solid var(--color-line);padding:22px;border-radius:18px}
+.app-shell[data-role][data-theme] .panoramica .busqueda label{color:var(--color-ink)!important}
+.app-shell[data-role][data-theme] .panoramica .busqueda :is(input,select){background:var(--color-surface)!important;color:var(--color-ink)!important;border-color:var(--color-line)!important}
+.app-shell[data-role][data-theme] .panoramica .busqueda button{background:#ED7B5F!important;color:#211f3c!important}
+@media(max-width:700px){.app-shell[data-role][data-theme] .viajes .apertura-wrap.panoramica{padding:38px 0 45px}.app-shell[data-role][data-theme] .panoramica .busqueda{grid-template-columns:1fr;padding:16px}.app-shell[data-role][data-theme] .panoramica .busqueda button{grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){.app-shell[data-role][data-theme] .panoramica.hero-activo .paisaje{animation:panorama-motion 18s ease-in-out infinite alternate}@keyframes panorama-motion{from{transform:scale(1)}to{transform:scale(1.045)}}}
