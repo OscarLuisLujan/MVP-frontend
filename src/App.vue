@@ -10,6 +10,13 @@ const router = useRouter()
 const route = useRoute()
 const logo=ref('')
 const menuAbierto=ref(false)
+const tema=ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+function cambiarTema(){
+  const siguiente=tema.value==='dark'?'light':'dark'
+  tema.value=siguiente
+  document.documentElement.dataset.theme=siguiente
+  try{localStorage.setItem('conectacomunidad-tema',siguiente)}catch{}
+}
 watch(()=>route.fullPath,()=>{menuAbierto.value=false})
 async function cargarMarca(){try{const d=await soporte.listarActivos();logo.value=(d.items??d).find(x=>x.tipo==='logo_portal'&&x.valor!=='pendiente')?.valor||''}catch{logo.value=''}}
 onMounted(cargarMarca)
@@ -21,7 +28,7 @@ function salir() {
 </script>
 
 <template>
-  <div class="app-shell" :data-role="auth.autenticado ? auth.rol : 'publico'" @marca-actualizada="cargarMarca">
+  <div class="app-shell" :data-role="auth.autenticado ? auth.rol : 'publico'" :data-theme="tema" @marca-actualizada="cargarMarca">
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
@@ -46,6 +53,9 @@ function salir() {
             <RouterLink to="/registro" class="btn btn-primary btn-nav">Crear cuenta</RouterLink>
           </template>
         </nav>
+        <button class="tema-switch" type="button" :aria-pressed="tema==='dark'" :aria-label="tema==='dark' ? 'Activar tema claro' : 'Activar tema oscuro'" :title="tema==='dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" @click="cambiarTema">
+          <span class="tema-switch__sol" aria-hidden="true"></span><span class="tema-switch__luna" aria-hidden="true"></span>
+        </button>
       </div>
     </header>
 
