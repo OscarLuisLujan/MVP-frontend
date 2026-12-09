@@ -1,4 +1,5 @@
 <script setup>
+import {CModal,CModalHeader,CModalTitle,CModalBody,CModalFooter,CButton} from '@coreui/vue'
 import { ref, reactive, onMounted, computed } from 'vue'
 import * as reservasApi from '../../api/reservas'
 import * as pagosApi from '../../api/pagos'
@@ -8,6 +9,7 @@ import {soporte} from '../../api/catalogos'
 import {useRouter} from 'vue-router'
 const router=useRouter()
 const qrPago=ref(null)
+const confirmarCancelacion=ref(false)
 import AvisoExito from '../../components/AvisoExito.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
@@ -43,7 +45,7 @@ async function cargarTodo() {
   error.value = null
   try {
     reserva.value = await reservasApi.obtener(props.id)
-    try {qrPago.value=(await soporte.listarActivos()).find(x=>x.tipo==='qr_pago')?.valor??null}catch(e){error.value=e}
+    try {const d=await soporte.listarActivos();qrPago.value=(d.items??d).find(x=>x.tipo==='qr_pago'&&x.valor!=='pendiente')?.valor??null}catch(e){error.value=e}
     try {
       participantes.value = await reservasApi.participantes.porReserva(props.id)
     } catch (e) {
@@ -109,7 +111,7 @@ async function enviarComprobante() {
 }
 
 async function cancelarReserva() {
-  if (!window.confirm('¿Cancelar esta reserva? Pueden aplicarse penalizaciones según las condiciones vigentes.')) return
+  confirmarCancelacion.value=false
   accionando.value = true
   error.value = null
   try {
@@ -225,7 +227,7 @@ async function cancelarReserva() {
             class="btn btn-ghost"
             style="width:100%;"
             :disabled="accionando"
-            @click="cancelarReserva"
+            @click="confirmarCancelacion=true"
           >
             Cancelar reserva
           </button>
@@ -234,7 +236,7 @@ async function cancelarReserva() {
           </p>
         </aside>
       </div>
-    </template>
+    </template><CModal :visible="confirmarCancelacion" @close="confirmarCancelacion=false"><CModalHeader><CModalTitle>Cancelar tu reserva</CModalTitle></CModalHeader><CModalBody>La cancelación puede tener una penalización según las condiciones vigentes. Si corresponde una devolución, podrás adjuntar tu QR bancario después de cancelar.</CModalBody><CModalFooter><CButton color="secondary" @click="confirmarCancelacion=false">Conservar reserva</CButton><CButton color="danger" @click="cancelarReserva">Confirmar cancelación</CButton></CModalFooter></CModal>
   </div>
 </template>
 
