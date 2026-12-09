@@ -52,7 +52,7 @@ function salir() {
           </nav>
         </div>
       </div>
-      <RouterView />
+      <RouterView v-slot="{Component,route:pagina}"><Transition :name="auth.esViajero ? 'viajero-pagina' : ''" :css="auth.esViajero" mode="out-in"><component :is="Component" :key="pagina.path"/></Transition></RouterView>
     </main>
 
     <footer class="site-footer">
@@ -147,4 +147,5 @@ main { flex: 1; }
 .site-footer { background:#163D35; color:#E2F0E8; }
 .site-footer a { color:#FFDF80; }
 @media(max-width:720px){.site-header {position:static;} .workspace-inner {gap:8px;} .workspace-inner nav {flex-wrap:nowrap;overflow-x:auto;width:100%;} .workspace-inner a {white-space:nowrap;} }
+ .viajero-pagina-enter-active,.viajero-pagina-leave-active{transition:opacity .18s ease,transform .18s ease}.viajero-pagina-enter-from{opacity:0;transform:translateY(9px)}.viajero-pagina-leave-to{opacity:0;transform:translateY(-5px)}.btn{transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease}.btn:active:not(:disabled){transform:scale(.98)}.card{transition:box-shadow .18s ease}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--color-carmin);outline-offset:2px}@media(prefers-reduced-motion:reduce){.viajero-pagina-enter-active,.viajero-pagina-leave-active,.btn,.card{transition:none!important;transform:none!important}}
 </style>
