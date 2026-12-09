@@ -91,6 +91,8 @@ function irAReservar(idSalida) {
             · {{ paquete.duracion }}
           </p>
           <p>{{ paquete.descripcion }}</p>
+          <p><strong>Origen:</strong> {{ paquete.departamento_origen }} {{ paquete.municipio_origen }} · {{ paquete.direccion_origen }}</p>
+          <p><strong>Destino:</strong> {{ paquete.departamento_destino }} {{ paquete.municipio_destino }}</p>
 
           <section v-if="paquete.actividades?.length" class="paquete-detalle__seccion">
             <h2>Itinerario</h2>
@@ -136,10 +138,10 @@ function irAReservar(idSalida) {
               </div>
               <button
                 class="btn btn-primary"
-                :disabled="s.cupos_disponibles === 0"
+                :disabled="s.cupos_disponibles <= 0"
                 @click="irAReservar(s.id_salida)"
               >
-                {{ s.cupos_disponibles === 0 ? 'Sin cupos' : 'Reservar' }}
+                {{ s.cupos_disponibles <= 0 ? 'Sin cupos' : 'Reservar' }}
               </button>
             </li>
           </ul>
