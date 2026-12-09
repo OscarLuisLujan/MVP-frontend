@@ -1,5 +1,5 @@
 <script setup>
-import {ref,onMounted,watch} from 'vue'
+import {ref,onMounted,watch,computed} from 'vue'
 import {soporte} from './api/catalogos'
 import {urlArchivo} from './api/http'
 import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router'
@@ -8,7 +8,17 @@ import { useAuthStore } from './stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
-const logo=ref('')
+const logo=ref('/branding/conectacomunidad.svg')
+const contactos=ref([])
+const contactosFooter=computed(()=>['telefono','correo','whatsapp','direccion','horario','redes'].map(t=>contactos.value.find(x=>x.tipo===t)).filter(Boolean))
+function enlaceContacto(c){
+  const valor=String(c.valor||'').trim()
+  if(c.tipo==='correo'&&valor.includes('@')&&!valor.includes(' '))return 'mailto:'+valor
+  if(c.tipo==='telefono'&&valor.replace(/[^0-9]/g,'').length>=5)return 'tel:'+valor.replace(/[^+0-9]/g,'')
+  if(c.tipo==='whatsapp'&&valor.replace(/[^0-9]/g,'').length>=7)return 'https://wa.me/'+valor.replace(/[^0-9]/g,'')
+  if(c.tipo==='redes'&&valor.startsWith('https://'))return valor
+  return null
+}
 const menuAbierto=ref(false)
 const tema=ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 function cambiarTema(){
@@ -26,7 +36,18 @@ function cambiarTema(){
   }
 }
 watch(()=>route.fullPath,()=>{menuAbierto.value=false})
-async function cargarMarca(){try{const d=await soporte.listarActivos();logo.value=(d.items??d).find(x=>x.tipo==='logo_portal'&&x.valor!=='pendiente')?.valor||''}catch{logo.value=''}}
+async function cargarMarca(){
+  try{
+    const d=await soporte.listarActivos()
+    const activos=Array.isArray(d)?d:Array.isArray(d.items)?d.items:[]
+    contactos.value=activos.filter(x=>x.activo!==false&&x.valor&&x.valor!=='pendiente')
+    const imagen=contactos.value.find(x=>x.tipo==='logo_portal')
+    logo.value=imagen?urlArchivo(imagen.valor):'/branding/conectacomunidad.svg'
+  }catch{
+    logo.value='/branding/conectacomunidad.svg'
+    contactos.value=[]
+  }
+}
 onMounted(cargarMarca)
 
 function salir() {
@@ -40,8 +61,8 @@ function salir() {
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
-          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#352650"/><circle cx="27" cy="10" r="4" fill="#FFC568"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#C43D79" stroke-width="2"/></svg>
-          <span class="marca-texto">Conecta<span class="marca-comunidad">Comunidad</span><small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
+          <img :src="logo" class="marca-imagen" alt="ConectaComunidad · Turismo comunitario Bolivia" />
+          <small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración':'Panel de empresa'}}</small>
         </RouterLink>
 
         <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
@@ -83,10 +104,34 @@ function salir() {
     </main>
 
     <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <div><strong>ConectaComunidad</strong><p>Turismo comunitario en Bolivia.</p></div><div><strong>{{auth.esSuperadmin?'Administración':auth.esEmpresa?'Mi empresa':'Tu próximo viaje'}}</strong><p><RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'">Volver al inicio</RouterLink></p></div>
-        <RouterLink to="/soporte">Contacto y soporte</RouterLink>
+      <div class="container footer-grid">
+        <section class="footer-marca">
+          <RouterLink to="/" class="footer-logo"><img src="/branding/conectacomunidad.svg" alt="ConectaComunidad · Turismo comunitario Bolivia" loading="lazy"/></RouterLink>
+          <p>Experiencias, paisajes y comunidades que conectan.</p>
+          <span class="footer-bolivia">Descubre Bolivia a tu manera.</span>
+        </section>
+        <nav class="footer-navegacion" aria-label="Enlaces de pie de página">
+          <h2>Explora</h2>
+          <RouterLink to="/">Explorar destinos</RouterLink>
+          <RouterLink v-if="auth.esViajero" to="/reservas">Mis reservas</RouterLink>
+          <RouterLink v-if="auth.esEmpresa" to="/empresa/paquetes">Mi empresa</RouterLink>
+          <RouterLink v-if="auth.esSuperadmin" to="/admin">Administración</RouterLink>
+          <RouterLink to="/soporte">Ayuda y soporte</RouterLink>
+        </nav>
+        <section class="footer-contacto">
+          <h2>Estamos para ayudarte</h2>
+          <p v-if="!contactosFooter.length">Consulta los canales de atención en nuestra página de soporte.</p>
+          <div v-for="c in contactosFooter" :key="c.id_contacto || c.tipo" class="footer-contacto__dato">
+            <svg v-if="c.tipo==='telefono'||c.tipo==='whatsapp'" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2.5 2.5A16 16 0 0 1 6.5 10L9 8Z"/></svg>
+            <svg v-else-if="c.tipo==='correo'" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
+            <svg v-else-if="c.tipo==='horario'" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+            <svg v-else viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.5 7-12A7 7 0 0 0 5 9c0 5.5 7 12 7 12Z"/><circle cx="12" cy="9" r="2.2"/></svg>
+            <a v-if="enlaceContacto(c)" :href="enlaceContacto(c)" :target="c.tipo==='whatsapp'||c.tipo==='redes'?'_blank':undefined" :rel="c.tipo==='whatsapp'||c.tipo==='redes'?'noopener noreferrer':undefined">{{c.valor}}</a>
+            <span v-else>{{c.valor}}</span>
+          </div>
+        </section>
       </div>
+      <div class="container footer-inferior"><span>ConectaComunidad · {{new Date().getFullYear()}}</span><span>Turismo comunitario en Bolivia</span></div>
     </footer>
   </div>
 </template>
