@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, onMounted, computed } from 'vue'
+import { reactive, ref, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import * as paquetesApi from '../../api/paquetes'
 import { ubicaciones, actividades as actividadesApi, servicios as serviciosApi, imagenes as imagenesApi } from '../../api/catalogos'
@@ -12,6 +12,7 @@ const esEdicion = computed(() => Boolean(props.id))
 
 const departamentos = ref([])
 const municipiosDestino = ref([])
+const municipiosOrigen = ref([])
 const catalogoActividades = ref([])
 const catalogoServicios = ref([])
 const imagenesPaquete = ref([])
@@ -19,6 +20,9 @@ const imagenesPaquete = ref([])
 const form = reactive({
   id_departamento_destino: '',
   id_municipio_destino: '',
+  id_departamento_origen: '',
+  id_municipio_origen: '',
+  direccion_origen: '',
   nombre: '',
   descripcion: '',
   duracion: '',
@@ -26,13 +30,16 @@ const form = reactive({
   servicios: [],
 })
 
-const cargando = ref(Boolean(props.id))
+const cargando = ref(true)
 const guardando = ref(false)
 const error = ref(null)
 const mensaje = ref(null)
 const archivosNuevos = ref([])
 
-onMounted(async () => {
+watch(() => props.id, async () => {
+  cargando.value = true
+  error.value = null
+  try {
   departamentos.value = await ubicaciones.departamentos()
   catalogoActividades.value = await actividadesApi.listar()
   catalogoServicios.value = await serviciosApi.listar()
@@ -41,18 +48,29 @@ onMounted(async () => {
     const p = await paquetesApi.obtenerFichaPrivada(props.id)
     form.id_departamento_destino = p.id_departamento_destino
     form.id_municipio_destino = p.id_municipio_destino || ''
+    form.id_departamento_origen = p.id_departamento_origen
+    form.id_municipio_origen = p.id_municipio_origen || ''
+    form.direccion_origen = p.direccion_origen
+    await cargarOrigen(false)
     form.nombre = p.nombre
-    form.descripcion = p.descripcion
-    form.duracion = p.duracion
-    form.actividades = (p.actividades || []).map((a) => ({ id_actividad: a.id_actividad, descripcion: a.descripcion, orden: a.orden }))
-    form.servicios = (p.servicios || []).map((s) => ({ id_servicio: s.id_servicio, incluido: s.incluido, detalle: s.detalle }))
+    form.descripcion = p.descripcion ?? ''
+    form.duracion = p.duracion ?? ''
+    form.actividades = (p.actividades || []).map((a) => ({ id_actividad: a.id_actividad, descripcion: a.descripcion ?? '', orden: a.orden }))
+    form.servicios = (p.servicios || []).map((s) => ({ id_servicio: s.id_servicio, incluido: s.incluido, detalle: s.detalle ?? '' }))
     if (form.id_departamento_destino) await cargarMunicipios()
     imagenesPaquete.value = await imagenesApi.porPaquete(props.id)
-    cargando.value = false
   }
-})
+  } catch (e) { error.value = e } finally { cargando.value = false }
+}, { immediate: true })
 
-async function cargarMunicipios() {
+async function cargarOrigen(reset = true) {
+  if (reset) form.id_municipio_origen = ''
+  municipiosOrigen.value = []
+  if (form.id_departamento_origen) municipiosOrigen.value = await ubicaciones.municipios(form.id_departamento_origen)
+}
+
+async function cargarMunicipios(reset = false) {
+  if (reset) form.id_municipio_destino = ''
   if (!form.id_departamento_destino) { municipiosDestino.value = []; return }
   municipiosDestino.value = await ubicaciones.municipios(form.id_departamento_destino)
 }
@@ -74,13 +92,16 @@ async function guardar() {
   try {
     const payload = {
       id_departamento_destino: Number(form.id_departamento_destino),
+      id_departamento_origen: Number(form.id_departamento_origen),
+      id_municipio_origen: form.id_municipio_origen ? Number(form.id_municipio_origen) : null,
+      direccion_origen: form.direccion_origen.trim(),
       nombre: form.nombre,
       descripcion: form.descripcion,
       duracion: form.duracion,
       actividades: form.actividades,
       servicios: form.servicios,
     }
-    if (form.id_municipio_destino) payload.id_municipio_destino = Number(form.id_municipio_destino)
+    payload.id_municipio_destino = form.id_municipio_destino ? Number(form.id_municipio_destino) : null
 
     if (esEdicion.value) {
       await paquetesApi.editar(props.id, payload)
@@ -136,20 +157,20 @@ async function eliminarImagen(id) {
     <form v-else class="card formulario" @submit.prevent="guardar">
       <div class="field">
         <label for="nombre">Nombre del paquete</label>
-        <input id="nombre" v-model="form.nombre" required />
+        <input id="nombre" v-model="form.nombre" required minlength="3" maxlength="200" />
       </div>
       <div class="field">
         <label for="descripcion">Descripción</label>
-        <textarea id="descripcion" v-model="form.descripcion" rows="3" required></textarea>
+        <textarea id="descripcion" v-model="form.descripcion" rows="3" maxlength="4000"></textarea>
       </div>
       <div class="field-fila">
         <div class="field">
           <label for="duracion">Duración</label>
-          <input id="duracion" v-model="form.duracion" placeholder="2 días" required />
+          <input id="duracion" v-model="form.duracion" placeholder="2 días" maxlength="100" />
         </div>
         <div class="field">
           <label for="departamento">Departamento de destino</label>
-          <select id="departamento" v-model="form.id_departamento_destino" required @change="cargarMunicipios">
+          <select id="departamento" v-model="form.id_departamento_destino" required @change="cargarMunicipios(true)">
             <option value="" disabled>Selecciona…</option>
             <option v-for="d in departamentos" :key="d.id_departamento" :value="d.id_departamento">{{ d.nombre }}</option>
           </select>
@@ -163,6 +184,12 @@ async function eliminarImagen(id) {
         </div>
       </div>
 
+      <h2>Punto de partida</h2>
+      <div class="field-fila">
+        <div class="field"><label for="origen">Departamento de origen</label><select id="origen" v-model="form.id_departamento_origen" required @change="cargarOrigen()"><option value="">Selecciona…</option><option v-for="d in departamentos" :key="d.id_departamento" :value="d.id_departamento">{{ d.nombre }}</option></select></div>
+        <div class="field"><label for="municipio-origen">Municipio de origen (opcional)</label><select id="municipio-origen" v-model="form.id_municipio_origen"><option value="">Sin especificar</option><option v-for="m in municipiosOrigen" :key="m.id_municipio" :value="m.id_municipio">{{ m.nombre }}</option></select></div>
+      </div>
+      <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
       <h2>Itinerario</h2>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
         <select v-model="a.id_actividad" required>
