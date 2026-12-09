@@ -49,6 +49,8 @@ const routes = [
       { path: 'empresas', name: 'admin-empresas', component: () => import('../views/admin/Empresas.vue') },
       { path: 'paquetes-pendientes', name: 'admin-paquetes-pendientes', component: () => import('../views/admin/PaquetesPendientes.vue') },
       { path: 'reservas', name: 'admin-reservas', component: () => import('../views/admin/Reservas.vue') },
+      { path: 'liquidaciones', name: 'admin-liquidaciones', component: () => import('../views/admin/Liquidaciones.vue') },
+      { path: 'soporte', name: 'admin-soporte', component: () => import('../views/admin/SoporteAdmin.vue') },
       { path: 'pagos', name: 'admin-pagos', component: () => import('../views/admin/Pagos.vue') },
       { path: 'usuarios', name: 'admin-usuarios', component: () => import('../views/admin/Usuarios.vue') },
     ],
