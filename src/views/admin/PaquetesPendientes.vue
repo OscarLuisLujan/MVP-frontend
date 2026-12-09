@@ -43,7 +43,14 @@ async function resolver(id, aprobado) {
     <AlertaError :error="error" />
     <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
     <p v-if="cargando">Cargando…</p>
-    <p v-else-if="!pendientes.length" class="vacio">No hay paquetes pendientes.</p>
+    <div v-else-if="!pendientes.length" class="vacio vacio-aprobaciones">
+      <div class="vacio-aprobaciones__icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+      </div>
+      <h2>No hay paquetes pendientes</h2>
+      <p>Todo está al día por aquí. Cuando una empresa envíe un paquete a revisión, aparecerá en esta lista.</p>
+      <RouterLink to="/admin" class="btn btn-primary">Volver al resumen</RouterLink>
+    </div>
 
     <ul v-else class="lista-pendientes">
       <li v-for="p in pendientes" :key="p.id_paquete" class="card lista-pendientes__item">
@@ -52,7 +59,7 @@ async function resolver(id, aprobado) {
           <p class="lista-pendientes__detalle">{{ p.descripcion }}</p>
         </div>
         <div class="lista-pendientes__acciones">
-          <input v-model="motivos[p.id_paquete]" placeholder="Motivo de rechazo (si rechaza)" />
+          <label class="motivo-rechazo">Motivo de rechazo (opcional)<input v-model="motivos[p.id_paquete]" placeholder="Explica la decisión" /></label>
           <button class="btn btn-primary" @click="resolver(p.id_paquete, true)">Aprobar</button>
           <button class="btn btn-ghost" @click="resolver(p.id_paquete, false)">Rechazar</button>
         </div>
@@ -69,4 +76,9 @@ async function resolver(id, aprobado) {
 .lista-pendientes__detalle { color: var(--color-ink-soft); margin: 4px 0 0; max-width: 60ch; }
 .lista-pendientes__acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .lista-pendientes__acciones input { border: 1px solid var(--color-line); border-radius: var(--radius-s); padding: 8px 10px; width: 220px; }
+.vacio-aprobaciones{align-items:center!important;text-align:center;min-height:290px!important;margin-top:24px!important}
+.vacio-aprobaciones p{max-width:48ch;margin:0}
+.vacio-aprobaciones__icono{display:grid;place-items:center;width:69px;height:69px;border-radius:22px;background:var(--role-tint);color:var(--color-carmin)}
+.motivo-rechazo{display:flex;flex-direction:column;gap:7px;font-size:.8rem}
+.motivo-rechazo input{min-width:205px}
 </style>
