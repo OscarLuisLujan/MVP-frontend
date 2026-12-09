@@ -1,4 +1,5 @@
 <script setup>
+import http from '../../api/http'
 import { ref, reactive, onMounted, watch } from 'vue'
 import { empresas as empresasApi } from '../../api/organizacion'
 import EmpresaFicha from '../../components/EmpresaFicha.vue'
@@ -16,6 +17,8 @@ const nuevaEmpresa = reactive({
   nombre_comercial: '', nit: '', correo: '', telefono: '', descripcion:'', direccion:'', sitio_web:'',
   admin: { nombres: '', apellidos: '', correo: '', password: '', telefono: '' },
 })
+const logo=ref(null)
+const redes=reactive({facebook:'',instagram:'',tiktok:'',youtube:''})
 const creando = ref(false)
 
 async function cargar() {
@@ -57,6 +60,7 @@ async function crearEmpresa() {
   mensaje.value = null
   try {
     const datos = {...nuevaEmpresa, admin:{...nuevaEmpresa.admin}}
+    datos.redes_sociales=Object.fromEntries(Object.entries(redes).filter(([,v])=>v));if(logo.value){const fd=new FormData();fd.append('imagen',logo.value);datos.logotipo=(await http.post('/empresas/imagen',fd)).data.valor}
     if (!datos.correo) delete datos.correo
     if (!datos.sitio_web) delete datos.sitio_web
     await empresasApi.crear(datos)
@@ -84,11 +88,11 @@ async function crearEmpresa() {
       <h2>Nueva empresa</h2>
       <div class="formulario-empresa__fila">
         <div class="field"><label>Nombre comercial</label><input v-model="nuevaEmpresa.nombre_comercial" required /></div>
-        <div class="field"><label>NIT</label><input v-model="nuevaEmpresa.nit" /></div>
-        <div class="field"><label>Correo de la empresa</label><input v-model="nuevaEmpresa.correo" type="email" /></div>
+        <div class="field"><label>NIT (opcional)</label><input v-model="nuevaEmpresa.nit" /></div>
+        <div class="field"><label>Correo de la empresa (opcional)</label><input v-model="nuevaEmpresa.correo" type="email" /></div>
         <div class="field"><label>Teléfono</label><input v-model="nuevaEmpresa.telefono" /></div>
       </div>
-      <div class="field"><label>Descripción</label><textarea v-model="nuevaEmpresa.descripcion" maxlength="2000"/></div><div class="field"><label>Dirección</label><input v-model="nuevaEmpresa.direccion" maxlength="255"/></div><div class="field"><label>Sitio web</label><input v-model="nuevaEmpresa.sitio_web" type="url" maxlength="150"/></div><h3>Usuario administrador</h3>
+      <div class="field"><label>Descripción</label><textarea v-model="nuevaEmpresa.descripcion" maxlength="2000"/></div><div class="field"><label>Dirección</label><input v-model="nuevaEmpresa.direccion" maxlength="255"/></div><div class="field"><label>Sitio web</label><input v-model="nuevaEmpresa.sitio_web" type="url" maxlength="150"/></div><div class="field"><label>Logotipo (opcional)</label><input type="file" accept="image/png,image/jpeg,image/webp" @change="logo=$event.target.files[0]"/></div><div v-for="(v,k) in redes" :key="k" class="field"><label>{{k}} (opcional)</label><input v-model="redes[k]" type="url"/></div><h3>Usuario administrador</h3>
       <div class="formulario-empresa__fila">
         <div class="field"><label>Nombres</label><input v-model="nuevaEmpresa.admin.nombres" required /></div>
         <div class="field"><label>Apellidos</label><input v-model="nuevaEmpresa.admin.apellidos" required /></div>
