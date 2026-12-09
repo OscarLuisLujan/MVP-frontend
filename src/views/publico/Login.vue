@@ -17,7 +17,7 @@ async function enviar() {
   error.value = null
   try {
     await auth.iniciarSesion(form.correo, form.password)
-    await router.push(auth.esSuperadmin ? '/admin' : auth.esEmpresa ? '/empresa/paquetes' : route.query.redirect || '/')
+    await router.push(auth.esSuperadmin ? '/admin' : auth.esEmpresa ? '/empresa' : route.query.redirect || '/')
   } catch (e) {
     error.value = e
   } finally {
