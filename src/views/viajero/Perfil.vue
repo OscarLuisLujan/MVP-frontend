@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { usuarios } from '../../api/organizacion'
+import EmpresaFicha from '../../components/EmpresaFicha.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
 const auth = useAuthStore()
@@ -65,6 +66,7 @@ async function guardar() {
         {{ enviando ? 'Guardando…' : 'Guardar cambios' }}
       </button>
     </form>
+    <EmpresaFicha v-if="auth.esEmpresa && auth.usuario?.id_empresa" :id="auth.usuario.id_empresa"/>
   </div>
 </template>
 
