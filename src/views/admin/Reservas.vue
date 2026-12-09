@@ -12,7 +12,7 @@ const confirmarAccion=ref(null)
 function solicitar(titulo,descripcion,accion){confirmarAccion.value={titulo,descripcion,accion}}
 async function ejecutarConfirmacion(){const c=confirmarAccion.value;confirmarAccion.value=null;if(c)await c.accion()}
 function devolver(){solicitar('Registrar devolución','Confirma únicamente si ya transferiste el importe al QR del viajero.',aplicarDevolucion)}
-async function aplicarDevolucion(){ocupado.value=true;try{await pagosApi.registrarReembolso({id_reserva:detalle.value.id_reserva,monto:detalle.value.monto_reembolso,comprobante:comprobanteDevolucion.value});await abrir(detalle.value.id_reserva);mensaje.value='Devolución registrada.'}catch(e){error.value=e}finally{ocupado.value=false}}
+async function aplicarDevolucion(){ocupado.value=true;try{await pagosApi.registrarReembolso({id_reserva:detalle.value.id_reserva,monto:detalle.value.monto_reembolso,comprobante:comprobanteDevolucion.value});await abrir(detalle.value.id_reserva);await cargar();mensaje.value='Devolución registrada.'}catch(e){error.value=e}finally{ocupado.value=false}}
 const detalle=ref(null), pagos=ref([]), motivoPago=ref(''), ocupado=ref(false)
 async function abrir(id){comprobanteDevolucion.value=null;ocupado.value=true;error.value=null;try{detalle.value=await reservasApi.obtener(id);pagos.value=await pagosApi.listarPorReserva(id)}catch(e){error.value=e}finally{ocupado.value=false}}
 async function revisar(p, aprobado){if(!aprobado&&!motivoPago.value.trim()){error.value={mensaje:'Escribe el motivo del rechazo.'};return}solicitar(aprobado?'Aprobar comprobante':'Rechazar comprobante',aprobado?'Verifica que el importe ingresó a la cuenta oficial.':'El viajero deberá presentar un nuevo comprobante.',()=>aplicarRevision(p,aprobado))}
@@ -75,10 +75,10 @@ async function aplicarEstado(id, estado) {
     <p v-if="cargando">Cargando…</p>
 
     <table v-else class="tabla">
-      <thead><tr><th>Código</th><th>Personas</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>N.º</th><th>Reserva</th><th>Personas</th><th>Total</th><th>Estado</th><th></th></tr></thead>
       <tbody>
-        <tr v-for="r in reservas" :key="r.id_reserva">
-          <td>{{ r.codigo_reserva || ('#' + r.id_reserva) }}</td>
+        <tr v-for="(r,i) in reservas" :key="r.id_reserva">
+          <td>{{(filtros.page-1)*filtros.limit+i+1}}</td><td>RES-{{String(r.id_reserva).padStart(6,'0')}}</td>
           <td>{{ r.cantidad_personas }}</td>
           <td>Bs {{ r.precio_total }}</td>
           <td><span class="badge" :class="ESTADOS_RESERVA[r.estado]?.clase">{{ ESTADOS_RESERVA[r.estado]?.etiqueta || r.estado }}</span></td>
@@ -93,7 +93,7 @@ async function aplicarEstado(id, estado) {
     </table>
 
     <CModal :visible="!!detalle" size="xl" :backdrop="'static'" @close="detalle=null"><CModalHeader><CModalTitle>Revisar reserva</CModalTitle></CModalHeader><CModalBody v-if="detalle">
-      <h2>Detalle de reserva {{detalle.codigo_reserva}}</h2>
+      <h2>Detalle de reserva RES-{{String(detalle.id_reserva).padStart(6,'0')}}</h2>
       <p>Paquete: {{detalle.paquete?.nombre}} · Empresa: {{detalle.paquete?.empresa_nombre}}</p>
       <p>Salida: {{detalle.salida?.fecha_salida}} · Contacto: {{detalle.nombre_contacto}} · Teléfono: {{detalle.telefono_contacto || 'No indicado'}}</p>
       <p>Personas: {{detalle.cantidad_personas}} · Total: Bs {{detalle.precio_total}} · Estado: {{ESTADOS_RESERVA[detalle.estado]?.etiqueta}}</p>
