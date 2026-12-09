@@ -45,7 +45,7 @@ async function cargar() {
   cargando.value = true
   error.value = null
   try {
-    salidas.value = (await http.get('/salidas/privadas/paquete/'+props.id)).data
+    const {data}=await http.get('/salidas/privadas/paquete/'+props.id);salidas.value=data.items??data
   } catch (e) {
     error.value = e
   } finally {
@@ -71,7 +71,7 @@ async function crearSalida() {
     else await salidasApi.crear({ ...datos, id_paquete: Number(props.id) })
     mensaje.value = editando.value ? 'Salida actualizada.' : 'Salida creada.'
     limpiar()
-    cargar()
+    await cargar()
   } catch (e) {
     error.value = e
   } finally {
@@ -93,7 +93,7 @@ async function cambiarEstado(id, estado) {
 
 <template>
   <div class="container panel-salidas-empresa">
-    <h1>Salidas del paquete</h1><p v-if="!cargando&&!salidas.some(s=>s.estado==='programada'&&s.fecha_salida>=new Date().toLocaleDateString('sv-SE'))" class="alert warn">Debes registrar al menos una salida futura para solicitar aprobación.</p><button class="btn btn-primary" :disabled="cargando||!salidas.some(s=>s.estado==='programada'&&s.fecha_salida>=new Date().toLocaleDateString('sv-SE'))" @click="router.push('/empresa/paquetes')">Finalizar y volver a mis paquetes</button>
+    <h1>Salidas del paquete</h1><p v-if="!cargando&&!salidas.some(s=>s.estado==='programada'&&String(s.fecha_salida).slice(0,10)>=new Date().toLocaleDateString('sv-SE'))" class="alert warn">Debes registrar al menos una salida futura para solicitar aprobación.</p><button class="btn btn-primary" @click="router.push('/empresa/paquetes')">Volver a mis paquetes</button>
 
     <AlertaError :error="error" />
     <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
@@ -148,7 +148,7 @@ async function cambiarEstado(id, estado) {
           <td>
             <button class="btn btn-ghost" @click="abrirAgenda(s.id_salida)">Horarios</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="editarSalida(s)">Editar</button>
-            <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="cambiarEstado(s.id_salida, 'finalizada')">Finalizar</button>
+            <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="cambiarEstado(s.id_salida, 'finalizada')">Cerrar viaje realizado</button>
             <button v-if="s.estado === 'programada'" class="btn btn-quiet" @click="cambiarEstado(s.id_salida, 'cancelada')">Cancelar</button>
           </td>
         </tr>
@@ -165,7 +165,7 @@ async function cambiarEstado(id, estado) {
 </form>
 <p v-if="!agenda.length">Todavía no hay horarios.</p>
 <article v-for="h in agenda" :key="h.id_horario" style="padding:12px 0"><strong>{{h.hora_inicio}} – {{h.hora_fin || 'Sin hora final'}} · {{h.actividad_nombre ?? h.nombre_actividad ?? h.nombre ?? h.id_paquete_actividad}}</strong><p>{{h.observaciones}}</p><button class="btn btn-ghost" @click="editarHorario(h)">Editar</button><button class="btn btn-quiet" @click="borrarHorario(h)">Eliminar</button></article>
-</section>
+</section><button class="btn btn-primary" style="margin:24px 0" @click="router.push('/empresa/paquetes')">Terminar gestión y volver a mis paquetes</button>
   </div>
 </template>
 
