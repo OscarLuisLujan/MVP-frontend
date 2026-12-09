@@ -10,6 +10,14 @@ const cargando = ref(true)
 const error = ref(null)
 const mensaje = ref(null)
 const creando = ref(false)
+const editando = ref(null)
+function editarSalida(s) {
+  editando.value = s.id_salida
+  for (const k of Object.keys(form)) form[k] = s[k] ?? ''
+  for (const k of ['fecha_salida','fecha_retorno']) form[k] = String(form[k]).slice(0,10)
+  for (const k of ['hora_salida','hora_retorno']) form[k] = String(form[k]).slice(0,5)
+}
+function limpiar() { editando.value = null; Object.assign(form, {fecha_salida:'',fecha_retorno:'',hora_salida:'',hora_retorno:'',capacidad_maxima:20,precio:''}) }
 
 const form = reactive({
   fecha_salida: '',
@@ -38,17 +46,18 @@ async function crearSalida() {
   error.value = null
   mensaje.value = null
   try {
-    await salidasApi.crear({
-      id_paquete: Number(props.id),
+    const datos = {
       fecha_salida: form.fecha_salida,
       fecha_retorno: form.fecha_retorno || undefined,
       hora_salida: form.hora_salida || undefined,
       hora_retorno: form.hora_retorno || undefined,
       capacidad_maxima: Number(form.capacidad_maxima),
       precio: Number(form.precio),
-    })
-    mensaje.value = 'Salida creada.'
-    form.fecha_salida = ''; form.fecha_retorno = ''; form.hora_salida = ''; form.hora_retorno = ''; form.precio = ''
+    }
+    if (editando.value) await salidasApi.editar(editando.value, datos)
+    else await salidasApi.crear({ ...datos, id_paquete: Number(props.id) })
+    mensaje.value = editando.value ? 'Salida actualizada.' : 'Salida creada.'
+    limpiar()
     cargar()
   } catch (e) {
     error.value = e
@@ -58,6 +67,7 @@ async function crearSalida() {
 }
 
 async function cambiarEstado(id, estado) {
+  if (!window.confirm(`¿Cambiar el estado a ${estado}?`)) return
   error.value = null
   try {
     await salidasApi.cambiarEstado(id, estado)
@@ -76,7 +86,7 @@ async function cambiarEstado(id, estado) {
     <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
 
     <form class="card formulario-salida" @submit.prevent="crearSalida">
-      <h2>Nueva salida</h2>
+      <h2>{{ editando ? 'Editar salida' : 'Nueva salida' }}</h2>
       <div class="formulario-salida__fila">
         <div class="field">
           <label>Fecha de salida</label>
@@ -106,8 +116,9 @@ async function cambiarEstado(id, estado) {
         </div>
       </div>
       <button type="submit" class="btn btn-primary" :disabled="creando">
-        {{ creando ? 'Creando…' : 'Crear salida' }}
+        {{ creando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Crear salida' }}
       </button>
+      <button v-if="editando" type="button" class="btn btn-ghost" @click="limpiar">Cancelar edición</button>
     </form>
 
     <p v-if="cargando">Cargando…</p>
@@ -122,6 +133,8 @@ async function cambiarEstado(id, estado) {
           <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
           <td><span class="badge">{{ s.estado }}</span></td>
           <td>
+            <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="editarSalida(s)">Editar</button>
+            <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="cambiarEstado(s.id_salida, 'finalizada')">Finalizar</button>
             <button v-if="s.estado === 'programada'" class="btn btn-quiet" @click="cambiarEstado(s.id_salida, 'cancelada')">Cancelar</button>
           </td>
         </tr>
