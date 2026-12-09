@@ -118,9 +118,10 @@ async function crearEmpresa() {
     <p v-if="cargando">Cargando…</p>
 
     <table v-else class="tabla">
-      <thead><tr><th>Nombre</th><th>Estado</th><th>Verificada</th><th></th></tr></thead>
+      <thead><tr><th>N.º</th><th>Referencia</th><th>Nombre</th><th>Estado</th><th>Verificada</th><th></th></tr></thead>
       <tbody>
-        <tr v-for="e in lista" :key="e.id_empresa">
+        <tr v-for="(e,i) in lista" :key="e.id_empresa">
+<td>{{ i+1}}</td><td>EMP-{{String(e.id_empresa).padStart(6,'0')}}</td>
           <td>{{ e.nombre_comercial }}</td>
           <td><span class="badge">{{ e.estado }}</span></td>
           <td><span class="badge" :class="e.verificada ? 'ok' : 'warn'">{{ e.verificada ? 'Sí' : 'No' }}</span></td>
