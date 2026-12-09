@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted, watch } from 'vue'
 import { empresas as empresasApi } from '../../api/organizacion'
+import EmpresaFicha from '../../components/EmpresaFicha.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
 const lista = ref([])
@@ -9,9 +10,10 @@ const error = ref(null)
 const mensaje = ref(null)
 const filtros = reactive({ q: '', estado: '' })
 const mostrarCrear = ref(false)
+const empresaEditada = ref(null)
 
 const nuevaEmpresa = reactive({
-  nombre_comercial: '', nit: '', correo: '', telefono: '',
+  nombre_comercial: '', nit: '', correo: '', telefono: '', descripcion:'', direccion:'', sitio_web:'',
   admin: { nombres: '', apellidos: '', correo: '', password: '', telefono: '' },
 })
 const creando = ref(false)
@@ -54,7 +56,10 @@ async function crearEmpresa() {
   error.value = null
   mensaje.value = null
   try {
-    await empresasApi.crear({ ...nuevaEmpresa })
+    const datos = {...nuevaEmpresa, admin:{...nuevaEmpresa.admin}}
+    if (!datos.correo) delete datos.correo
+    if (!datos.sitio_web) delete datos.sitio_web
+    await empresasApi.crear(datos)
     mensaje.value = 'Empresa creada.'
     mostrarCrear.value = false
     cargar()
@@ -83,7 +88,7 @@ async function crearEmpresa() {
         <div class="field"><label>Correo de la empresa</label><input v-model="nuevaEmpresa.correo" type="email" /></div>
         <div class="field"><label>Teléfono</label><input v-model="nuevaEmpresa.telefono" /></div>
       </div>
-      <h3>Usuario administrador</h3>
+      <div class="field"><label>Descripción</label><textarea v-model="nuevaEmpresa.descripcion" maxlength="2000"/></div><div class="field"><label>Dirección</label><input v-model="nuevaEmpresa.direccion" maxlength="255"/></div><div class="field"><label>Sitio web</label><input v-model="nuevaEmpresa.sitio_web" type="url" maxlength="150"/></div><h3>Usuario administrador</h3>
       <div class="formulario-empresa__fila">
         <div class="field"><label>Nombres</label><input v-model="nuevaEmpresa.admin.nombres" required /></div>
         <div class="field"><label>Apellidos</label><input v-model="nuevaEmpresa.admin.apellidos" required /></div>
@@ -115,7 +120,7 @@ async function crearEmpresa() {
           <td>{{ e.nombre_comercial }}</td>
           <td><span class="badge">{{ e.estado }}</span></td>
           <td><span class="badge" :class="e.verificada ? 'ok' : 'warn'">{{ e.verificada ? 'Sí' : 'No' }}</span></td>
-          <td class="tabla__acciones">
+          <td class="tabla__acciones"><button class="btn btn-ghost" @click="empresaEditada=e.id_empresa">Editar perfil</button>
             <button class="btn btn-quiet" @click="verificar(e.id_empresa, !e.verificada)">
               {{ e.verificada ? 'Quitar verificación' : 'Verificar' }}
             </button>
@@ -125,6 +130,7 @@ async function crearEmpresa() {
         </tr>
       </tbody>
     </table>
+    <div v-if="empresaEditada"><button class="btn btn-ghost" @click="empresaEditada=null;cargar()">Cerrar edición</button><EmpresaFicha :id="empresaEditada"/></div>
   </div>
 </template>
 
