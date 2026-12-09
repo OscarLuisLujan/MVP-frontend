@@ -207,7 +207,7 @@ async function eliminarImagen(id) {
       <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
       <h2>Actividades del viaje</h2><p>Escribe el nombre o selecciona una sugerencia existente. Los horarios se asignan después, para cada fecha de viaje.</p>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
-        <label>Nombre de actividad<input v-model="a.nombre" :list="'actividades-'+i" @input="a.id_actividad=catalogoActividades.find(x=>x.nombre.toLowerCase()===a.nombre.trim().toLowerCase())?.id_actividad||''" required minlength="2" maxlength="150"/><datalist :id="'actividades-'+i"><option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.nombre"/></datalist></label>
+        <label>Nombre de actividad<input v-model="a.nombre" :list="'actividades-'+i" @input="a.id_actividad=catalogoActividades.find(x=>x.nombre.toLowerCase()===a.nombre.trim().toLowerCase())?.id_actividad||''" required minlength="2" maxlength="150"/><datalist :id="'actividades-'+i"><option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.nombre"/></datalist><small v-if="a.nombre">{{a.id_actividad?'Actividad existente seleccionada':'Se creará una nueva actividad'}}</small></label>
         <label>Descripción de actividad (opcional)<input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" /></label>
         <label>Orden de actividad<input v-model.number="a.orden" type="number" min="1" max="100" style="width:80px" placeholder="Orden" /></label>
         <button type="button" class="btn btn-quiet" @click="quitarActividad(i)">Quitar</button>
@@ -227,8 +227,9 @@ async function eliminarImagen(id) {
 
       <div class="formulario__guardar">
         <button type="submit" class="btn btn-primary" :disabled="guardando">
-          {{ guardando ? 'Guardando…' : 'Guardar paquete' }}
+          {{ guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios del paquete' : 'Crear paquete y continuar' }}
         </button>
+        <button v-if="esEdicion" type="button" class="btn btn-ghost" :disabled="guardando" @click="router.push('/empresa/paquetes')">Salir de edición sin guardar más cambios</button>
       </div>
     </form>
 
