@@ -75,7 +75,7 @@ async function verificar(id, aprobado) {
     <AlertaError :error="error" />
     <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
     <p v-if="cargando">Cargando…</p>
-    <p v-else-if="!pagos.length" class="vacio">No hay pagos con este filtro.</p>
+    <div v-else-if="!pagos.length" class="vacio"><h2>No hay comprobantes con este filtro</h2><p>Prueba con otro estado o revisa los pagos recibidos más adelante.</p></div>
 
     <ul v-else class="lista-pagos">
       <li v-for="p in pagos" :key="p.id_pago" class="card lista-pagos__item">
