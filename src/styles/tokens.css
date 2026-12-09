@@ -2,13 +2,13 @@
    Paleta inspirada en el altiplano y los textiles andinos (aguayo):
    fondo piedra verdosa, tinta noche de altiplano, carmín y oro tejido. */
 :root {
-  --color-bg: #F6F3EA;
+  --color-bg: #FFF8EC;
   --color-surface: #FFFFFF;
-  --color-ink: #203A32;
+  --color-ink: #163D35;
   --color-ink-soft: #50635A;
   --color-line: #D6D7C9;
-  --color-carmin: #28634D;
-  --color-carmin-deep: #194A39;
+  --color-carmin: #087F5B;
+  --color-carmin-deep: #056344;
   --color-oro: #C98A2E;
   --color-titicaca: #2B6E63;
   --color-danger: #A52440;
@@ -140,3 +140,8 @@ button, input, select, textarea { font-family: inherit; font-size: 1rem; }
 ::selection { background: #c8dfca; color: #203a32; }
 input, textarea { caret-color: #28634d; }
 @media(max-width: 650px) { .container { padding-inline: 16px; } .field-fila, .formulario-salida__fila { grid-template-columns: 1fr !important; } .tabla { display: block; overflow-x: auto; } }
+
+.btn-primary { background: #087f5b; color: white; }
+.btn-primary:hover { background: #056344; }
+.btn-primary:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
+::selection { background: #ffdf80; color: #163d35; }
