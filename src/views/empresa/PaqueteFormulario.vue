@@ -1,6 +1,6 @@
 <script setup>
 import { reactive, ref, watch, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter,useRoute } from 'vue-router'
 import * as paquetesApi from '../../api/paquetes'
 import { ubicaciones, actividades as actividadesApi, servicios as serviciosApi, imagenes as imagenesApi } from '../../api/catalogos'
 import { urlArchivo } from '../../api/http'
@@ -9,6 +9,9 @@ import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], default: null } })
 const router = useRouter()
+const ruta=useRoute()
+const paso=ref(props.id&&ruta.query.paso==='3'?3:1)
+function avanzar(e){if(e.currentTarget.reportValidity())paso.value=2}
 const esEdicion = computed(() => Boolean(props.id))
 
 const departamentos = ref([])
@@ -114,10 +117,11 @@ async function guardar() {
     if (esEdicion.value) {
       await paquetesApi.editar(props.id, payload)
       mensaje.value = 'Paquete actualizado. Si estaba aprobado, vuelve a quedar pendiente de revisión.'
+      paso.value=3
     } else {
       const creado = await paquetesApi.crear(payload)
       mensaje.value = 'Paquete creado.'
-      router.replace({ name: 'empresa-paquete-editar', params: { id: creado.id_paquete } })
+      router.replace({ name: 'empresa-paquete-editar', params: { id: creado.id_paquete },query:{paso:'3'} })
       return
     }
   } catch (e) {
@@ -165,11 +169,11 @@ async function eliminarImagen(id) {
   <div class="container paquete-formulario">
     <h1>{{ esEdicion ? 'Editar paquete' : 'Crear paquete' }}</h1>
 
-    <AlertaError :error="error" />
+    <nav class="pasos" aria-label="Pasos del paquete"><span v-for="(t,i) in ['Información y ubicación','Actividades y servicios','Fotografías','Fechas y horarios']" :key="t" :class="{actual:paso===i+1}">{{i+1}}. {{t}}</span></nav><AlertaError :error="error" />
     <AvisoExito :mensaje="mensaje||''"/>
     <p v-if="cargando">Cargando…</p>
 
-    <form v-else class="card formulario" @submit.prevent="guardar">
+    <form v-else-if="paso<3" class="card formulario" @submit.prevent="paso===1?avanzar($event):guardar()"><div v-show="paso===1">
       <div class="field">
         <label for="nombre">Nombre del paquete</label>
         <input id="nombre" v-model="form.nombre" required minlength="3" maxlength="200" />
@@ -205,7 +209,7 @@ async function eliminarImagen(id) {
         <div class="field"><label for="municipio-origen">Municipio de origen (opcional)</label><select id="municipio-origen" v-model="form.id_municipio_origen"><option value="">Sin especificar</option><option v-for="m in municipiosOrigen" :key="m.id_municipio" :value="m.id_municipio">{{ m.nombre }}</option></select></div>
       </div>
       <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
-      <h2>Actividades del viaje</h2><p>Escribe el nombre o selecciona una sugerencia existente. Los horarios se asignan después, para cada fecha de viaje.</p>
+      </div><div v-show="paso===2"><h2>Actividades del viaje</h2><p>Escribe el nombre o selecciona una sugerencia existente. Los horarios se asignan después, para cada fecha de viaje.</p>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
         <label>Nombre de actividad<input v-model="a.nombre" :list="'actividades-'+i" @input="a.id_actividad=catalogoActividades.find(x=>x.nombre.toLowerCase()===a.nombre.trim().toLowerCase())?.id_actividad||''" required minlength="2" maxlength="150"/><datalist :id="'actividades-'+i"><option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.nombre"/></datalist><small v-if="a.nombre">{{a.id_actividad?'Actividad existente seleccionada':'Se creará una nueva actividad'}}</small></label>
         <label>Descripción de actividad (opcional)<input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" /></label>
@@ -225,16 +229,16 @@ async function eliminarImagen(id) {
       </div>
       <button type="button" class="btn btn-ghost" @click="agregarServicio">+ Añadir servicio</button>
 
-      <div class="formulario__guardar">
+      </div><div class="formulario__guardar"><button v-if="paso===2" type="button" class="btn btn-ghost" @click="paso=1">Anterior</button>
         <button type="submit" class="btn btn-primary" :disabled="guardando">
-          {{ guardando ? 'Guardando…' : esEdicion ? 'Guardar cambios del paquete' : 'Crear paquete y continuar' }}
+          {{ paso===1?'Continuar a actividades':guardando?'Guardando…':'Guardar y continuar a fotografías' }}
         </button>
         <button v-if="esEdicion" type="button" class="btn btn-ghost" :disabled="guardando" @click="router.push('/empresa/paquetes')">Salir de edición sin guardar más cambios</button>
       </div>
     </form>
 
-    <section v-if="esEdicion && !cargando" class="card formulario imagenes-paquete">
-      <h2>Imágenes</h2>
+    <section v-if="esEdicion && !cargando && paso===3" class="card formulario imagenes-paquete">
+      <h2>Fotografías del paquete</h2><button type="button" class="btn btn-ghost" @click="paso=2">Volver a actividades</button>
       <div v-if="imagenesPaquete.length" class="imagenes-paquete__grilla">
         <div v-for="img in imagenesPaquete" :key="img.id_imagen" class="imagenes-paquete__item">
           <img :src="urlArchivo(img.ruta_imagen)" :alt="img.descripcion || ''" />
@@ -266,4 +270,5 @@ textarea { border: 1px solid var(--color-line); border-radius: var(--radius-s); 
 .imagenes-paquete__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .imagenes-paquete__item { position: relative; display: flex; flex-direction: column; gap: 6px; }
 .imagenes-paquete__item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius-s); }
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:20px 0}.pasos span{padding:12px;border-bottom:3px solid var(--color-line);font-size:.85rem}.pasos .actual{border-color:var(--color-carmin);font-weight:700;color:var(--color-carmin)}
 </style>
