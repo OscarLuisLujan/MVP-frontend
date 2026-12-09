@@ -13,11 +13,11 @@ function salir() {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :data-role="route.meta.requiereRol ? auth.rol : 'publico'">
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink to="/" class="marca">
-          <span class="marca__linea" aria-hidden="true"></span>
+          <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#087F5B"/><circle cx="27" cy="10" r="4" fill="#FFB703"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#F26440" stroke-width="2"/></svg>
           ConectaComunidad
         </RouterLink>
 
@@ -136,4 +136,15 @@ main { flex: 1; }
 .workspace-inner nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .workspace-inner a { color: inherit; text-decoration: none; font-size: .92rem; padding-block: 5px; }
 .workspace-inner a.router-link-exact-active { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
+.site-header { border-top:4px solid #FFB703; }
+.workspace-nav { background:#D9F1E5; color:#163D35; }
+.workspace-nav.empresa { background:#00647C; color:#fff; }
+.workspace-nav.superadmin { background:#26395D; color:#fff; }
+.workspace-inner strong { font-size:1rem; }
+.workspace-inner nav { gap:6px 16px; }
+.workspace-inner a { padding:8px 10px; border-radius:8px; }
+.workspace-inner a.router-link-exact-active { background:#fff; color:#163D35; text-decoration:none; }
+.site-footer { background:#163D35; color:#E2F0E8; }
+.site-footer a { color:#FFDF80; }
+@media(max-width:720px){.site-header {position:static;} .workspace-inner {gap:8px;} .workspace-inner nav {flex-wrap:nowrap;overflow-x:auto;width:100%;} .workspace-inner a {white-space:nowrap;} }
 </style>
