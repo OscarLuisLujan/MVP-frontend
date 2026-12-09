@@ -1,5 +1,5 @@
 <script setup>
-import {ref,onMounted} from 'vue'
+import {ref,onMounted,watch} from 'vue'
 import {soporte} from './api/catalogos'
 import {urlArchivo} from './api/http'
 import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router'
@@ -9,6 +9,8 @@ const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
 const logo=ref('')
+const menuAbierto=ref(false)
+watch(()=>route.fullPath,()=>{menuAbierto.value=false})
 async function cargarMarca(){try{const d=await soporte.listarActivos();logo.value=(d.items??d).find(x=>x.tipo==='logo_portal'&&x.valor!=='pendiente')?.valor||''}catch{logo.value=''}}
 onMounted(cargarMarca)
 
@@ -27,7 +29,8 @@ function salir() {
           <span>ConectaComunidad<small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
         </RouterLink>
 
-        <nav class="nav-principal" aria-label="Navegación principal">
+        <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <nav id="navegacion-global" class="nav-principal" :class="{'nav-principal--abierta':menuAbierto}" aria-label="Navegación principal">
           <RouterLink v-if="!auth.esEmpresa&&!auth.esSuperadmin" to="/" class="nav-link">Explorar destinos</RouterLink>
           <RouterLink to="/soporte" class="nav-link">Soporte</RouterLink>
 
@@ -156,4 +159,25 @@ main { flex: 1; }
  .viajero-pagina-enter-active,.viajero-pagina-leave-active{transition:opacity .18s ease,transform .18s ease}.viajero-pagina-enter-from{opacity:0;transform:translateY(9px)}.viajero-pagina-leave-to{opacity:0;transform:translateY(-5px)}.btn{transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease}.btn:active:not(:disabled){transform:scale(.98)}.card{transition:box-shadow .18s ease}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--color-carmin);outline-offset:2px}@media(prefers-reduced-motion:reduce){.viajero-pagina-enter-active,.viajero-pagina-leave-active,.btn,.card{transition:none!important;transform:none!important}}
  .marca-logo{width:48px;height:48px;object-fit:contain}.marca-rol{display:block;font-size:.72rem;font-weight:500;letter-spacing:.01em}.app-shell[data-role=superadmin]{background:#eef1f7;--color-carmin:#344e80;--color-carmin-deep:#26395d}.app-shell[data-role=empresa]{background:#edf6f7;--color-carmin:#00647c;--color-carmin-deep:#00485a}.app-shell[data-role=superadmin] .site-header{border-top-color:#344e80}.app-shell[data-role=empresa] .site-header{border-top-color:#00a2a5}.app-shell[data-role=superadmin] .site-footer{background:#26395d}.app-shell[data-role=empresa] .site-footer{background:#00485a}.site-footer__inner{gap:32px}.site-footer p{margin:8px 0}.workspace-inner a:hover{background:#ffffff26}.app-shell[data-role=superadmin] .workspace-inner a.router-link-exact-active{color:#26395d}.app-shell[data-role=empresa] .workspace-inner a.router-link-exact-active{color:#00485a}
 .panel-lateral{display:grid;grid-template-columns:235px minmax(0,1fr);align-items:start}.panel-lateral .workspace-nav{position:sticky;top:76px;min-height:calc(100vh - 76px);background:var(--role-nav,#26395d)}.panel-lateral .workspace-inner,.panel-lateral .workspace-inner nav{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:8px}.panel-lateral .workspace-inner{padding:20px 12px}.contenido-panel{min-width:0}.panel-lateral .contenido-panel>.container{padding-inline:24px}@media(max-width:850px){.panel-lateral{display:block}.panel-lateral .workspace-nav{position:static;min-height:0}.panel-lateral .workspace-inner nav{flex-direction:row;overflow-x:auto}.panel-lateral .workspace-inner a{white-space:nowrap}}
+</style>
+
+<style>
+/* Refinamiento de navegación turística, sin alterar el workspace de administración. */
+.menu-toggle{display:none}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header{border-top:0;background:rgba(255,255,255,.96);box-shadow:0 6px 24px rgba(25,49,60,.045);z-index:30}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{min-height:88px;gap:36px}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca{font-family:"DM Sans",sans-serif;font-size:1.24rem;font-weight:800;letter-spacing:-.035em;gap:12px;white-space:nowrap}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca svg{width:42px;height:42px;flex-shrink:0}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal{flex-wrap:nowrap;gap:6px;margin-left:auto}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{color:#28465a;font-size:.92rem;font-weight:650;border-radius:10px;padding:12px 15px;position:relative;transition:background-color .2s,color .2s}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link:hover{background:#f0f5f7;color:#a43626}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link.router-link-exact-active{background:#f8ede6;color:#a43626}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-nav{padding:12px 20px;background:#ac3d2a;border:0;box-shadow:0 4px 12px rgba(172,61,42,.12);white-space:nowrap}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-nav:hover{background:#8a2d20;box-shadow:0 9px 19px rgba(172,61,42,.16)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-footer{background:#193348;padding-block:55px}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-footer strong{font-family:"DM Sans",sans-serif;font-size:1.08rem}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-footer p{color:#d6e3ea}
+@media(min-width:721px){.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header{position:sticky}}
+@media(max-width:980px){.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{gap:16px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{padding:10px 8px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal{gap:2px}}
+@media(max-width:800px){.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header{position:sticky}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{min-height:72px;position:relative;flex-wrap:nowrap;padding-block:12px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca{font-size:1.06rem}.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca svg{width:35px;height:35px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .menu-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;margin-left:auto;border:1px solid #d8e2e8;background:#fff;border-radius:11px;color:#193348;cursor:pointer}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal{display:none;position:absolute;top:calc(100% - 1px);left:16px;right:16px;z-index:32;padding:16px;background:#fff;border:1px solid #dce5eb;border-radius:0 0 16px 16px;box-shadow:0 16px 26px rgba(23,45,60,.15);margin:0;flex-direction:column;align-items:stretch;gap:7px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal--abierta{display:flex}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{display:block;padding:13px 14px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal .btn{justify-content:center;min-height:47px}}
+@media(prefers-reduced-motion:no-preference){.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal--abierta{animation:menu-apertura .22s cubic-bezier(.16,1,.3,1)}@keyframes menu-apertura{from{opacity:.65;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
 </style>
