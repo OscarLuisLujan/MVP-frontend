@@ -88,14 +88,19 @@ function irAReservar(idSalida) {
             </div>
           </div>
 
-          <h1>{{ paquete.nombre }}</h1>
+          <header class="viaje-intro">
+            <span class="viaje-kicker">Descubre Bolivia · Experiencia turística</span>
+            <h1>{{ paquete.nombre }}</h1>
           <p class="paquete-detalle__empresa">
             Operado por <strong>{{ paquete.nombre_comercial || paquete.empresa?.nombre_comercial }}</strong>
-            · {{ paquete.duracion }}
+            <span class="viaje-duracion">{{ paquete.duracion }}</span>
           </p>
-          <p>{{ paquete.descripcion }}</p>
-          <p><strong>Origen:</strong> {{ paquete.departamento_origen }} {{ paquete.municipio_origen }} · {{ paquete.direccion_origen }}</p>
-          <p><strong>Destino:</strong> {{ paquete.departamento_destino }} {{ paquete.municipio_destino }}</p>
+          <p class="viaje-descripcion">{{ paquete.descripcion }}</p>
+          <div class="viaje-ruta">
+            <div><span>Origen</span><strong>{{ [...new Set([paquete.departamento_origen, paquete.municipio_origen].filter(Boolean))].join(' · ') }}</strong><small>{{ paquete.direccion_origen }}</small></div>
+            <div><span>Destino</span><strong>{{ [...new Set([paquete.departamento_destino, paquete.municipio_destino].filter(Boolean))].join(' · ') }}</strong></div>
+          </div>
+          </header>
 
           <section v-if="paquete.actividades?.length" class="paquete-detalle__seccion">
             <h2>Itinerario</h2>
@@ -190,4 +195,29 @@ function irAReservar(idSalida) {
 .lista-salidas__item { padding-top: 14px; border-top: 1px solid var(--color-line); display: flex; flex-direction: column; gap: 10px; }
 .lista-salidas__item:first-child { padding-top: 0; border-top: none; }
 .lista-salidas__detalle { margin: 2px 0 0; color: var(--color-ink-soft); font-size: 0.88rem; }
-.paquete-detalle__seccion{padding:28px;border:1px solid var(--color-line);border-radius:18px;background:var(--color-surface);margin:28px 0}.lista-itinerario{list-style:none;counter-reset:actividad;padding:0}.lista-itinerario li{counter-increment:actividad;position:relative;padding:18px 12px 18px 60px;border-bottom:1px solid var(--color-line)}.lista-itinerario li::before{content:counter(actividad,decimal-leading-zero);position:absolute;left:0;top:16px;background:#373768;color:white;border-radius:12px;padding:10px;font-weight:700}.lista-itinerario strong{display:block;font-size:1.12rem;color:var(--color-ink)}.lista-itinerario p,.servicios li p{margin:7px 0 0;color:var(--color-ink-soft);line-height:1.65}.galeria__principal{border-radius:22px;overflow:hidden}.panel-salidas{padding:24px}.lista-salidas__item{padding:16px 0;border-bottom:1px solid var(--color-line)}</style>
+.paquete-detalle__seccion{padding:28px;border:1px solid var(--color-line);border-radius:18px;background:var(--color-surface);margin:28px 0}.lista-itinerario{list-style:none;counter-reset:actividad;padding:0}.lista-itinerario li{counter-increment:actividad;position:relative;padding:18px 12px 18px 60px;border-bottom:1px solid var(--color-line)}.lista-itinerario li::before{content:counter(actividad,decimal-leading-zero);position:absolute;left:0;top:16px;background:#373768;color:white;border-radius:12px;padding:10px;font-weight:700}.lista-itinerario strong{display:block;font-size:1.12rem;color:var(--color-ink)}.lista-itinerario p,.servicios li p{margin:7px 0 0;color:var(--color-ink-soft);line-height:1.65}.galeria__principal{border-radius:22px;overflow:hidden}.panel-salidas{padding:24px}.lista-salidas__item{padding:16px 0;border-bottom:1px solid var(--color-line)}
+.paquete-detalle__layout{grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:32px}
+.paquete-detalle__layout>div{min-width:0}
+.viaje-intro{padding:28px 0 8px}
+.viaje-kicker{display:inline-block;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;color:var(--color-ink);border-left:4px solid #E06487;padding-left:10px}
+.paquete-detalle .viaje-intro h1{font-family:Outfit,sans-serif;font-size:clamp(2.25rem,4.5vw,4rem);font-weight:800;line-height:1.05;letter-spacing:-.045em;margin:14px 0 20px;color:var(--color-ink);overflow-wrap:anywhere}
+.viaje-intro h1::after{content:"";display:block;width:88px;height:5px;border-radius:5px;margin-top:18px;background:linear-gradient(90deg,#9F7FB9,#E06487,#ED7B5F)}
+.paquete-detalle__empresa{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.95rem}
+.viaje-duracion{display:inline-block;background:#373768;color:#fff;border-radius:30px;padding:6px 14px;font-weight:700}
+.viaje-descripcion{font-size:1.15rem;line-height:1.7;margin:24px 0;color:var(--color-ink)}
+.viaje-ruta{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.viaje-ruta>div{padding:20px;border:1px solid var(--color-line);border-left:4px solid #9F7FB9;border-radius:14px;background:var(--color-surface)}
+.viaje-ruta>div:last-child{border-left-color:#ED7B5F}
+.viaje-ruta span,.viaje-ruta small{display:block;color:var(--color-ink-soft)}
+.viaje-ruta span{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin-bottom:8px}
+.viaje-ruta strong{display:block;font-size:1.2rem;color:var(--color-ink);overflow-wrap:anywhere}
+.paquete-detalle__seccion h2,.panel-salidas h2{font-family:Outfit,sans-serif;font-size:1.65rem;font-weight:750;border-left:4px solid #E06487;padding-left:12px}
+.lista-itinerario li{border-bottom:1px solid var(--color-line);padding-top:22px;padding-bottom:22px}
+.lista-itinerario strong{font-size:1.2rem}
+.galeria__miniatura{width:82px;height:58px;border-radius:10px;flex-shrink:0}
+.galeria__miniaturas{overflow-x:auto;padding:4px 0}
+.galeria__miniatura.activa{border-color:#E06487}
+.panel-salidas{border-top:4px solid #9F7FB9;top:120px}
+@media(max-width:900px){.paquete-detalle__layout{grid-template-columns:minmax(0,1fr)}.panel-salidas{position:static}}
+@media(max-width:480px){.viaje-ruta,.servicios__columnas{grid-template-columns:1fr}.paquete-detalle__seccion{padding:18px}}
+</style>
