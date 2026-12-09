@@ -28,6 +28,8 @@ const qrPersonal=ref(null)
 async function subirQr(){if(!qrPersonal.value)return;accionando.value=true;try{const fd=new FormData();fd.append('imagen',qrPersonal.value);await http.patch('/reservas/'+props.id+'/qr-reembolso',fd);await cargarTodo();mensajeAccion.value='QR de devolución guardado.'}catch(e){error.value=e}finally{accionando.value=false}}
 const archivo = reactive({ comprobante: null })
 
+const devoluciones=computed(()=>pagos.value.filter(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado'))
+const aceptaPolitica=ref(false)
 const anticipoEsperado = computed(()=>reserva.value?.monto_anticipo ?? null)
 const montoValido = computed(()=>Number(anticipoEsperado.value)>0)
 const puedeSubirComprobante = computed(() =>
@@ -90,7 +92,7 @@ function seleccionarArchivo(evento) {
 }
 
 async function enviarComprobante() {
-  if (!archivo.comprobante || !montoValido.value) return
+  if (!aceptaPolitica.value || !archivo.comprobante || !montoValido.value) return
   accionando.value = true
   error.value = null
   mensajeAccion.value = null
@@ -188,7 +190,7 @@ async function cancelarReserva() {
           </section>
 
           <section v-if="puedeSubirComprobante" class="card seccion">
-            <h2>Anticipo</h2>
+            <h2>Anticipo</h2><div class="politica-pago"><strong>Antes de pagar</strong><p>Solo puedes cancelar con al menos 7 días de anticipación a la salida. Si cancelas dentro del plazo permitido, se devolverá el 50 % del anticipo verificado, no del precio total del viaje.</p><label><input type="checkbox" v-model="aceptaPolitica"/> He leído y comprendido las condiciones de cancelación.</label></div>
             <p>
               Adjunta el comprobante del anticipo. El servidor valida el importe según su configuración vigente.
             </p>
@@ -196,7 +198,7 @@ async function cancelarReserva() {
             <button
               class="btn btn-primary"
               style="margin-top:14px;"
-              :disabled="!archivo.comprobante || !montoValido || !qrPago || accionando"
+              :disabled="!aceptaPolitica || !archivo.comprobante || !montoValido || !qrPago || accionando"
               @click="enviarComprobante"
             >
               {{ accionando ? 'Enviando…' : 'Enviar comprobante' }}
@@ -207,7 +209,7 @@ async function cancelarReserva() {
 <h2>{{valoracionId?'Editar valoración':'Valora tu experiencia'}}</h2><AlertaError :error="errorValoracion"/>
 <div role="group" aria-label="Calificación"><button v-for="n in 5" :key="n" type="button" :aria-label="n+' estrellas'" :aria-pressed="valoracion.calificacion===n" style="font-size:2rem;color:#C98A2E;background:none;border:0;cursor:pointer" @click="valoracion.calificacion=n">{{n<=valoracion.calificacion?'★':'☆'}}</button></div>
 <label>Comentario <textarea v-model="valoracion.comentario" maxlength="2000"/></label><button class="btn btn-primary" :disabled="guardandoValoracion">Guardar valoración</button></form>
-<section v-if="reserva.estado==='cancelada' && reserva.monto_reembolso>0" class="card seccion"><h2>Devolución del anticipo</h2><p>Importe: <strong>Bs {{reserva.monto_reembolso}}</strong></p><p v-if="pagos.some(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado')">Devolución registrada.</p><template v-else><p>Sube tu QR bancario para recibir la devolución.</p><img v-if="reserva.qr_reembolso" :src="urlArchivo(reserva.qr_reembolso)" alt="Tu QR de devolución" style="max-width:220px"/><label>Imagen de tu QR<input type="file" accept="image/png,image/jpeg,image/webp" @change="qrPersonal=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="!qrPersonal||accionando" @click="subirQr">Guardar QR de devolución</button></template></section><section v-if="pagos.length" class="card seccion">
+<section v-if="reserva.estado==='cancelada' && reserva.monto_reembolso>0" class="card seccion"><h2>Devolución del anticipo</h2><p>Importe: <strong>Bs {{reserva.monto_reembolso}}</strong></p><div v-if="devoluciones.length" class="devolucion-exito"><h2>¡Tu devolución fue realizada!</h2><p>Gracias por usar nuestros servicios. Se registró la devolución correspondiente a tu anticipo.</p><article v-for="p in devoluciones" :key="p.id_pago"><strong>Bs {{p.monto}}</strong><p>50 % del anticipo, según la política de cancelación vigente.</p><a v-if="p.comprobante" class="btn btn-primary" :href="urlArchivo(p.comprobante)" target="_blank" rel="noopener noreferrer">Ver comprobante de devolución</a></article></div><template v-else><p>Sube tu QR bancario para recibir la devolución.</p><img v-if="reserva.qr_reembolso" :src="urlArchivo(reserva.qr_reembolso)" alt="Tu QR de devolución" style="max-width:220px"/><label>Imagen de tu QR<input type="file" accept="image/png,image/jpeg,image/webp" @change="qrPersonal=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="!qrPersonal||accionando" @click="subirQr">Guardar QR de devolución</button></template></section><section v-if="pagos.length" class="card seccion">
             <h2>Historial de pagos</h2>
             <ul class="lista-pagos">
               <li v-for="p in pagos" :key="p.id_pago">
@@ -236,7 +238,7 @@ async function cancelarReserva() {
           </p>
         </aside>
       </div>
-    </template><CModal :visible="confirmarCancelacion" @close="confirmarCancelacion=false"><CModalHeader><CModalTitle>Cancelar tu reserva</CModalTitle></CModalHeader><CModalBody>La cancelación puede tener una penalización según las condiciones vigentes. Si corresponde una devolución, podrás adjuntar tu QR bancario después de cancelar.</CModalBody><CModalFooter><CButton color="secondary" @click="confirmarCancelacion=false">Conservar reserva</CButton><CButton color="danger" @click="cancelarReserva">Confirmar cancelación</CButton></CModalFooter></CModal>
+    </template><CModal :visible="confirmarCancelacion" @close="confirmarCancelacion=false"><CModalHeader><CModalTitle>Cancelar tu reserva</CModalTitle></CModalHeader><CModalBody>Solo se permite cancelar con al menos siete días de anticipación. Se devuelve el 50 % del anticipo verificado. Podrás adjuntar tu QR bancario después de cancelar.</CModalBody><CModalFooter><CButton color="secondary" @click="confirmarCancelacion=false">Conservar reserva</CButton><CButton color="danger" @click="cancelarReserva">Confirmar cancelación</CButton></CModalFooter></CModal>
   </div>
 </template>
 
@@ -253,4 +255,4 @@ async function cancelarReserva() {
 .definiciones dd { margin: 0; }
 .lista-participantes, .lista-pagos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .acciones__nota { color: var(--color-ink-soft); font-size: 0.85rem; margin-top: 12px; }
-</style>
+.politica-pago{padding:20px;background:var(--role-tint);border-radius:14px;margin:18px 0}.politica-pago label{display:flex;gap:10px;align-items:flex-start}.devolucion-exito{text-align:center;padding:28px 18px;background:var(--role-tint);border-radius:16px}.devolucion-exito article strong{font-size:2rem;display:block;margin:18px 0}.devolucion-exito a{margin-top:12px}</style>
