@@ -5,6 +5,7 @@ import router from './router'
 import '@coreui/coreui/dist/css/coreui.min.css'
 import './styles/tokens.css'
 import './styles/theme-motion.css'
+import './styles/brand-v2.css'
 
 // Evita el destello del tema incorrecto antes de montar Vue.
 try {
