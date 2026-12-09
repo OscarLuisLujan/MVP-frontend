@@ -23,7 +23,7 @@ function salir() {
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
-          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#087F5B"/><circle cx="27" cy="10" r="4" fill="#FFB703"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#F26440" stroke-width="2"/></svg>
+          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#203B50"/><circle cx="27" cy="10" r="4" fill="#F5A64A"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#E46D4E" stroke-width="2"/></svg>
           <span>ConectaComunidad<small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
         </RouterLink>
 
