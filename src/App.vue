@@ -46,7 +46,7 @@ function salir() {
       </div>
     </header>
 
-    <main>
+    <main :class="{'panel-lateral':route.meta.requiereRol&&(auth.esEmpresa||auth.esSuperadmin)}">
       <div v-if="route.meta.requiereRol && auth.autenticado" class="workspace-nav" :class="auth.rol">
         <div class="container workspace-inner">
           <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : 'Área del viajero' }}</strong>
@@ -58,7 +58,7 @@ function salir() {
           </nav>
         </div>
       </div>
-      <RouterView v-slot="{Component,route:pagina}"><Transition :name="auth.esViajero ? 'viajero-pagina' : ''" :css="auth.esViajero" mode="out-in"><component :is="Component" :key="pagina.path" @marca-actualizada="cargarMarca"/></Transition></RouterView>
+      <div class="contenido-panel"><RouterView v-slot="{Component,route:pagina}"><Transition :name="auth.esViajero ? 'viajero-pagina' : ''" :css="auth.esViajero" mode="out-in"><component :is="Component" :key="pagina.path" @marca-actualizada="cargarMarca"/></Transition></RouterView></div>
     </main>
 
     <footer class="site-footer">
@@ -155,4 +155,5 @@ main { flex: 1; }
 @media(max-width:720px){.site-header {position:static;} .workspace-inner {gap:8px;} .workspace-inner nav {flex-wrap:nowrap;overflow-x:auto;width:100%;} .workspace-inner a {white-space:nowrap;} }
  .viajero-pagina-enter-active,.viajero-pagina-leave-active{transition:opacity .18s ease,transform .18s ease}.viajero-pagina-enter-from{opacity:0;transform:translateY(9px)}.viajero-pagina-leave-to{opacity:0;transform:translateY(-5px)}.btn{transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease}.btn:active:not(:disabled){transform:scale(.98)}.card{transition:box-shadow .18s ease}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--color-carmin);outline-offset:2px}@media(prefers-reduced-motion:reduce){.viajero-pagina-enter-active,.viajero-pagina-leave-active,.btn,.card{transition:none!important;transform:none!important}}
  .marca-logo{width:48px;height:48px;object-fit:contain}.marca-rol{display:block;font-size:.72rem;font-weight:500;letter-spacing:.01em}.app-shell[data-role=superadmin]{background:#eef1f7;--color-carmin:#344e80;--color-carmin-deep:#26395d}.app-shell[data-role=empresa]{background:#edf6f7;--color-carmin:#00647c;--color-carmin-deep:#00485a}.app-shell[data-role=superadmin] .site-header{border-top-color:#344e80}.app-shell[data-role=empresa] .site-header{border-top-color:#00a2a5}.app-shell[data-role=superadmin] .site-footer{background:#26395d}.app-shell[data-role=empresa] .site-footer{background:#00485a}.site-footer__inner{gap:32px}.site-footer p{margin:8px 0}.workspace-inner a:hover{background:#ffffff26}.app-shell[data-role=superadmin] .workspace-inner a.router-link-exact-active{color:#26395d}.app-shell[data-role=empresa] .workspace-inner a.router-link-exact-active{color:#00485a}
+.panel-lateral{display:grid;grid-template-columns:235px minmax(0,1fr);align-items:start}.panel-lateral .workspace-nav{position:sticky;top:76px;min-height:calc(100vh - 76px);background:var(--role-nav,#26395d)}.panel-lateral .workspace-inner,.panel-lateral .workspace-inner nav{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:8px}.panel-lateral .workspace-inner{padding:20px 12px}.contenido-panel{min-width:0}.panel-lateral .contenido-panel>.container{padding-inline:24px}@media(max-width:850px){.panel-lateral{display:block}.panel-lateral .workspace-nav{position:static;min-height:0}.panel-lateral .workspace-inner nav{flex-direction:row;overflow-x:auto}.panel-lateral .workspace-inner a{white-space:nowrap}}
 </style>
