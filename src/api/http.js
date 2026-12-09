@@ -1,5 +1,7 @@
 import axios from 'axios'
 import router from '../router'
+import { getActivePinia } from 'pinia'
+import { useAuthStore } from '../stores/auth'
 
 // Centraliza la URL base del backend. En producción, definir
 // VITE_API_BASE_URL en el entorno de build.
@@ -27,9 +29,10 @@ http.interceptors.response.use(
     const data = error.response?.data
 
     if (status === 401) {
+      if (getActivePinia()) useAuthStore().cerrarSesion()
       localStorage.removeItem('cc_token')
       localStorage.removeItem('cc_usuario')
-      if (router.currentRoute.value.name !== 'login') {
+      if (router.currentRoute.value.name !== 'login' && !error.config?.url?.includes('/auth/login')) {
         router.push({ name: 'login', query: { expirada: '1' } })
       }
     }
