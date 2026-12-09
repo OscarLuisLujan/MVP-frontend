@@ -63,7 +63,7 @@ function salir() {
   <div class="app-shell" :data-role="auth.autenticado ? auth.rol : 'publico'" :data-theme="tema" @marca-actualizada="cargarMarca">
     <header class="site-header">
       <div class="container site-header__inner">
-        <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
+        <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa':'/'" class="marca">
           <img :src="logo" class="marca-imagen" alt="ConectaComunidad · Turismo comunitario Bolivia" />
           <small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración':'Panel de empresa'}}</small>
         </RouterLink>
@@ -75,7 +75,7 @@ function salir() {
 
           <template v-if="auth.autenticado">
             <RouterLink v-if="auth.esViajero" to="/reservas" class="nav-link">{{ t("Mis reservas") }}</RouterLink>
-            <RouterLink v-if="auth.esEmpresa" to="/empresa/paquetes" class="nav-link">Mi empresa</RouterLink>
+            <RouterLink v-if="auth.esEmpresa" to="/empresa" class="nav-link">Mi empresa</RouterLink>
             <RouterLink v-if="auth.esSuperadmin" to="/admin" class="nav-link">Administración</RouterLink>
             <RouterLink to="/mi-cuenta" class="nav-link nav-link--cuenta">{{ auth.usuario.nombres }}</RouterLink>
             <button class="btn btn-quiet" @click="salir">{{ t("Salir") }}</button>
@@ -97,7 +97,7 @@ function salir() {
         <div class="container workspace-inner">
           <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : t('Área del viajero') }}</strong>
           <nav aria-label="Menú del panel">
-            <template v-if="auth.esEmpresa"><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
+            <template v-if="auth.esEmpresa"><RouterLink to="/empresa">Resumen financiero</RouterLink><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
             <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/liquidaciones">Pagos a empresas</RouterLink><RouterLink to="/admin/catalogos">Ubicaciones y actividades</RouterLink><RouterLink to="/admin/soporte">Configurar ConectaComunidad</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
             <template v-else><RouterLink to="/">{{ t("Explorar destinos") }}</RouterLink><RouterLink to="/reservas">{{ t("Mis viajes") }}</RouterLink></template>
             <RouterLink to="/mi-cuenta">{{ t("Mi perfil") }}</RouterLink>
@@ -118,7 +118,7 @@ function salir() {
           <h2>{{ t("Explora") }}</h2>
           <RouterLink to="/">{{ t("Explorar destinos") }}</RouterLink>
           <RouterLink v-if="auth.esViajero" to="/reservas">{{ t("Mis reservas") }}</RouterLink>
-          <RouterLink v-if="auth.esEmpresa" to="/empresa/paquetes">Mi empresa</RouterLink>
+          <RouterLink v-if="auth.esEmpresa" to="/empresa">Mi empresa</RouterLink>
           <RouterLink v-if="auth.esSuperadmin" to="/admin">Administración</RouterLink>
           <RouterLink to="/soporte">{{ t("Ayuda y soporte") }}</RouterLink>
         </nav>
