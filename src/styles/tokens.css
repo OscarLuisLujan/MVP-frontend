@@ -163,3 +163,25 @@ form textarea { min-height:90px; resize:vertical; }
 .tabla th { background:#E9F2EE; font-size:.85rem; }
 .card h2 { margin-bottom:16px; }
 @media(max-width:650px){.container { width:100%; } .card { overflow-wrap:anywhere; } .tabla { max-width:100%; } }
+
+/* Final role-specific interaction layer */
+.app-shell[data-role="publico"],.app-shell[data-role="viajero"]{--color-carmin:#007a4d;--color-carmin-deep:#005a38;--color-bg:#fff9e9;--color-line:#cbd9ce;--role-tint:#e0f6e9;--role-nav:#007a4d}
+.app-shell[data-role="empresa"]{--color-carmin:#006c91!important;--color-carmin-deep:#004d70!important;--color-bg:#eaf7fc;--color-line:#b9d8e5;--role-tint:#d7f1fc;--role-nav:#006c91;background:var(--color-bg)!important}
+.app-shell[data-role="superadmin"]{--color-carmin:#4936bd!important;--color-carmin-deep:#30218b!important;--color-bg:#f0efff;--color-line:#d0cbed;--role-tint:#e5e0ff;--role-nav:#3927a0;background:var(--color-bg)!important}
+.app-shell .workspace-nav{background:var(--role-nav,#007a4d);color:white}
+.app-shell .site-footer{background:var(--color-carmin-deep)}
+.app-shell .tabla th{background:var(--role-tint,#e0f6e9);color:var(--color-ink)}
+.app-shell .tabla tbody tr:hover{background:var(--role-tint,#e0f6e9)}
+.app-shell .btn-primary{background:var(--color-carmin);border-color:var(--color-carmin);color:white}
+.app-shell .btn-primary:hover:not(:disabled){background:var(--color-carmin-deep);box-shadow:0 4px 12px #142b3926}
+.app-shell label{font-weight:600;color:var(--color-ink)}
+.app-shell label:has(>input:not([type=checkbox]):not([type=radio])),.app-shell label:has(>select),.app-shell label:has(>textarea){display:flex;flex-direction:column;gap:6px}
+.app-shell input,.app-shell select,.app-shell textarea{accent-color:var(--color-carmin);transition:border-color .18s,box-shadow .18s}
+.app-shell input:focus,.app-shell select:focus,.app-shell textarea:focus{border-color:var(--color-carmin);outline:2px solid var(--color-carmin);outline-offset:2px}
+.app-shell .btn{transition:background .18s,transform .18s,box-shadow .18s}
+.app-shell .btn:active:not(:disabled){transform:scale(.97)}
+.app-shell .badge.ok{background:#c9f5dc;color:#07552f}.app-shell .badge.warn{background:#ffe6a0;color:#704000}.app-shell .badge.danger{background:#ffe0e6;color:#8b1732}
+.app-shell .fila-dinamica{padding:16px;background:var(--role-tint,#e0f6e9);border-radius:12px;align-items:end}
+.app-shell .fila-dinamica label{flex:1;min-width:130px}
+.app-shell .formulario__guardar{display:flex;flex-wrap:wrap;gap:12px}
+@media(prefers-reduced-motion:no-preference){.modal.fade .modal-dialog{transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s}.app-shell details[open]>:not(summary){animation:reveal-content .2s ease-out}@keyframes reveal-content{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}}
