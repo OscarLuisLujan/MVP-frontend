@@ -12,6 +12,14 @@ const error = ref(null)
 const mensaje = ref(null)
 const filtros = reactive({ estado: 'pendiente', page: 1, limit: 15 })
 const motivos = ref({})
+const reembolso = reactive({id_reserva:'',monto:'',observaciones:'',comprobante:null})
+const enviandoReembolso = ref(false)
+async function registrarReembolso() {
+ if (!window.confirm('¿Registrar este reembolso?')) return
+ enviandoReembolso.value = true
+ error.value = null
+ try { await pagosApi.registrarReembolso(reembolso); Object.assign(reembolso,{id_reserva:'',monto:'',observaciones:'',comprobante:null}); await cargar(); mensaje.value='Reembolso registrado.' } catch(e) { error.value=e } finally { enviandoReembolso.value=false }
+}
 
 async function cargar() {
   cargando.value = true
@@ -47,13 +55,21 @@ async function verificar(id, aprobado) {
 
 <template>
   <div class="container admin-pagos">
-    <h1>Comprobantes de anticipo</h1>
+    <h1>Comprobantes y reembolsos</h1>
+<form class="card" style="padding:20px;margin:16px 0" @submit.prevent="registrarReembolso">
+<h2>Registrar reembolso</h2>
+<label>Reserva <input v-model.number="reembolso.id_reserva" type="number" min="1" required /></label>
+<label>Monto (Bs) <input v-model.number="reembolso.monto" type="number" min="0.01" step="0.01" required /></label>
+<label>Observaciones <textarea v-model="reembolso.observaciones" maxlength="500" /></label>
+<label>Comprobante <input type="file" accept="image/*,application/pdf" @change="reembolso.comprobante=$event.target.files[0] || null" /></label>
+<button class="btn btn-primary" :disabled="enviandoReembolso">Registrar reembolso</button>
+</form>
 
     <select v-model="filtros.estado" class="admin-pagos__filtro">
       <option value="">Todos los estados</option>
       <option value="pendiente">Pendientes de revisión</option>
       <option value="verificado">Verificados</option>
-      <option value="rechazado">Rechazados</option>
+      <option value="rechazado">Rechazados</option><option value="reembolsado">Reembolsados</option>
     </select>
 
     <AlertaError :error="error" />
