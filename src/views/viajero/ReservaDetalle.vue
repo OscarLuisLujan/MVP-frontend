@@ -21,6 +21,8 @@ const error = ref(null)
 const accionando = ref(false)
 const mensajeAccion = ref(null)
 
+const qrPersonal=ref(null)
+async function subirQr(){if(!qrPersonal.value)return;accionando.value=true;try{const fd=new FormData();fd.append('imagen',qrPersonal.value);await http.patch('/reservas/'+props.id+'/qr-reembolso',fd);await cargarTodo();mensajeAccion.value='QR de devolución guardado.'}catch(e){error.value=e}finally{accionando.value=false}}
 const archivo = reactive({ comprobante: null })
 
 const anticipoEsperado = computed(()=>reserva.value?.monto_anticipo ?? null)
@@ -202,7 +204,7 @@ async function cancelarReserva() {
 <h2>{{valoracionId?'Editar valoración':'Valora tu experiencia'}}</h2><AlertaError :error="errorValoracion"/>
 <div role="group" aria-label="Calificación"><button v-for="n in 5" :key="n" type="button" :aria-label="n+' estrellas'" :aria-pressed="valoracion.calificacion===n" style="font-size:2rem;color:#C98A2E;background:none;border:0;cursor:pointer" @click="valoracion.calificacion=n">{{n<=valoracion.calificacion?'★':'☆'}}</button></div>
 <label>Comentario <textarea v-model="valoracion.comentario" maxlength="2000"/></label><button class="btn btn-primary" :disabled="guardandoValoracion">Guardar valoración</button></form>
-<section v-if="pagos.length" class="card seccion">
+<section v-if="reserva.estado==='cancelada' && reserva.monto_reembolso>0" class="card seccion"><h2>Devolución del anticipo</h2><p>Importe: <strong>Bs {{reserva.monto_reembolso}}</strong></p><p v-if="pagos.some(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado')">Devolución registrada.</p><template v-else><p>Sube tu QR bancario para recibir la devolución.</p><img v-if="reserva.qr_reembolso" :src="urlArchivo(reserva.qr_reembolso)" alt="Tu QR de devolución" style="max-width:220px"/><label>Imagen de tu QR<input type="file" accept="image/png,image/jpeg,image/webp" @change="qrPersonal=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="!qrPersonal||accionando" @click="subirQr">Guardar QR de devolución</button></template></section><section v-if="pagos.length" class="card seccion">
             <h2>Historial de pagos</h2>
             <ul class="lista-pagos">
               <li v-for="p in pagos" :key="p.id_pago">
