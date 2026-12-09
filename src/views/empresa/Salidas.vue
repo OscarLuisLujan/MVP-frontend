@@ -1,7 +1,7 @@
 <script setup>
 import { CModal,CModalHeader,CModalTitle,CModalBody,CModalFooter,CButton } from '@coreui/vue'
 import { ref, reactive, onMounted } from 'vue'
-import http from '../../api/http'
+import http,{urlArchivo} from '../../api/http'
 import {useRouter} from 'vue-router'
 const router=useRouter()
 import * as salidasApi from '../../api/salidas'
@@ -13,6 +13,11 @@ import AlertaError from '../../components/AlertaError.vue'
 const props = defineProps({ id: { type: [String, Number], required: true } })
 
 const salidas = ref([])
+const liquidacion=ref(null), qr=ref(null), subiendoQr=ref(false), cargandoLiquidacion=ref(false)
+async function abrirLiquidacion(id){cargandoLiquidacion.value=true;qr.value=null;try{const {data}=await http.get('/liquidaciones/empresa/salida/'+id);liquidacion.value=data}catch(e){error.value=e}finally{cargandoLiquidacion.value=false}}
+async function guardarQr(){if(!qr.value||!liquidacion.value)return;subiendoQr.value=true;try{const id=liquidacion.value.id_salida;const fd=new FormData();fd.append('imagen',qr.value);await http.patch('/liquidaciones/empresa/salida/'+id+'/qr',fd);await abrirLiquidacion(id);mensaje.value='QR enviado a administración.'}catch(e){error.value=e}finally{subiendoQr.value=false}}
+const dinero=v=>Number(v??0).toFixed(2)
+
 const confirmacion=ref(null)
 async function confirmarEstado(){const c=confirmacion.value;confirmacion.value=null;if(c)await aplicarEstado(c.id,c.estado)}
 const agenda = ref([]), actividades = ref([]), salidaAgenda = ref(null), horarioId = ref(null), guardandoHorario = ref(false)
@@ -90,6 +95,7 @@ async function aplicarEstado(id, estado) {
     await salidasApi.cambiarEstado(id, estado)
     mensaje.value='Estado del viaje actualizado.'
     await cargar()
+    if(estado==='finalizada')await abrirLiquidacion(id)
   } catch (e) {
     error.value = e
   }
@@ -151,7 +157,7 @@ async function aplicarEstado(id, estado) {
           <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
           <td><span class="badge">{{ s.estado }}</span></td><td><dl class="finanzas-salida"><dt>Inscritos confirmados</dt><dd>{{s.inscritos_confirmados}}</dd><dt>Anticipos verificados</dt><dd>Bs {{s.anticipo_verificado}}</dd><dt>Comisión (10% del anticipo)</dt><dd>Bs {{s.comision}}</dd><dt>Liquidación estimada</dt><dd>Bs {{s.neto_anticipo}}</dd><dt>Saldo directo por cobrar</dt><dd>Bs {{s.saldo_directo}}</dd></dl></td>
           <td>
-            <button class="btn btn-ghost" @click="abrirAgenda(s.id_salida)">Horarios</button>
+            <button class="btn btn-ghost" @click="abrirAgenda(s.id_salida)">Horarios</button><button v-if="s.estado==='finalizada'" class="btn btn-primary" :disabled="cargandoLiquidacion" @click="abrirLiquidacion(s.id_salida)">Liquidación y pago recibido</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="editarSalida(s)">Editar</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="cambiarEstado(s.id_salida, 'finalizada')">Cerrar viaje realizado</button>
             <button v-if="s.estado === 'programada'" class="btn btn-quiet" @click="cambiarEstado(s.id_salida, 'cancelada')">Cancelar</button>
@@ -170,7 +176,7 @@ async function aplicarEstado(id, estado) {
 </form>
 <p v-if="!agenda.length">Todavía no hay horarios.</p>
 <article v-for="h in agenda" :key="h.id_horario" style="padding:12px 0"><strong>{{h.hora_inicio}} – {{h.hora_fin || 'Sin hora final'}} · {{h.actividad_nombre ?? h.nombre_actividad ?? h.nombre ?? h.id_paquete_actividad}}</strong><p>{{h.observaciones}}</p><button class="btn btn-ghost" @click="editarHorario(h)">Editar</button><button class="btn btn-quiet" @click="borrarHorario(h)">Eliminar</button></article>
-<button class="btn btn-primary" :disabled="guardandoHorario" @click="salidaAgenda=null">Finalizar itinerario</button></section><CModal :visible="!!confirmacion" @close="confirmacion=null"><CModalHeader><CModalTitle>{{confirmacion?.estado==='finalizada'?'Cerrar viaje realizado':'Cancelar viaje'}}</CModalTitle></CModalHeader><CModalBody>Esta acción modifica el estado del viaje. No la utilices para salir del formulario.</CModalBody><CModalFooter><CButton color="secondary" @click="confirmacion=null">Volver</CButton><CButton color="danger" @click="confirmarEstado">Confirmar cambio</CButton></CModalFooter></CModal><button class="btn btn-primary" style="margin:24px 0" @click="router.push('/empresa/paquetes')">Terminar gestión y volver a mis paquetes</button>
+<button class="btn btn-primary" :disabled="guardandoHorario" @click="salidaAgenda=null">Finalizar itinerario</button></section><CModal :visible="!!liquidacion" size="lg" @close="liquidacion=null"><CModalHeader><CModalTitle>Liquidación de salida</CModalTitle></CModalHeader><CModalBody v-if="liquidacion"><AlertaError :error="error"/><h2>{{liquidacion.paquete_nombre}}</h2><p>Salida {{liquidacion.fecha_salida}} · #{{liquidacion.id_salida}}</p><div class="resumen-liquidacion"><div><small>Reservas confirmadas</small><strong>{{liquidacion.reservas_confirmadas}}</strong></div><div><small>Anticipos recaudados</small><strong>Bs {{dinero(liquidacion.monto_recaudado??liquidacion.recaudado)}}</strong></div><div><small>Comisión de plataforma</small><strong>Bs {{dinero(liquidacion.monto_comision??Number(liquidacion.recaudado)*0.1)}}</strong></div><div><small>{{liquidacion.estado_liquidacion==='transferida'?'Pago recibido':'Neto por recibir'}}</small><strong>Bs {{dinero(liquidacion.monto_empresa??Number(liquidacion.recaudado)*0.9)}}</strong></div></div><section v-if="liquidacion.estado_liquidacion==='transferida'"><h2>¡Pago recibido!</h2><p>Transferencia registrada el {{liquidacion.fecha_transferencia}}</p><a v-if="liquidacion.comprobante_transferencia" :href="urlArchivo(liquidacion.comprobante_transferencia)" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Ver comprobante de transferencia</a></section><section v-else-if="Number(liquidacion.recaudado)>0"><h3>{{liquidacion.qr_liquidacion?'QR bancario registrado':'Sube tu QR para recibir el pago'}}</h3><img v-if="liquidacion.qr_liquidacion" :src="urlArchivo(liquidacion.qr_liquidacion)" alt="QR bancario de empresa" style="max-width:220px;display:block;margin:12px auto"/><p v-if="liquidacion.qr_liquidacion">Pendiente de transferencia por administración.</p><template v-if="!liquidacion.id_liquidacion"><label>Imagen QR bancario<input type="file" accept="image/png,image/jpeg,image/webp" @change="qr=$event.target.files[0]||null"/></label><button class="btn btn-primary" :disabled="!qr||subiendoQr" @click="guardarQr">Enviar QR a administración</button></template></section><p v-else>No hay anticipos verificados para liquidar.</p></CModalBody><CModalFooter><CButton color="secondary" @click="liquidacion=null">Cerrar</CButton></CModalFooter></CModal><CModal :visible="!!confirmacion" @close="confirmacion=null"><CModalHeader><CModalTitle>{{confirmacion?.estado==='finalizada'?'Cerrar viaje realizado':'Cancelar viaje'}}</CModalTitle></CModalHeader><CModalBody>Esta acción modifica el estado del viaje. No la utilices para salir del formulario.</CModalBody><CModalFooter><CButton color="secondary" @click="confirmacion=null">Volver</CButton><CButton color="danger" @click="confirmarEstado">Confirmar cambio</CButton></CModalFooter></CModal><button class="btn btn-primary" style="margin:24px 0" @click="router.push('/empresa/paquetes')">Terminar gestión y volver a mis paquetes</button>
   </div>
 </template>
 
@@ -182,4 +188,4 @@ async function aplicarEstado(id, estado) {
 .tabla { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-m); overflow: hidden; }
 .tabla th, .tabla td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--color-line); }
 .finanzas-salida {font-size:.85rem;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.finanzas-salida dd{margin:0;font-weight:600}.formulario-salida__fila{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-</style>
+.resumen-liquidacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}.resumen-liquidacion div{padding:16px;border:1px solid #9f7fb966;border-radius:14px}.resumen-liquidacion strong{display:block;font-size:1.4rem;margin-top:8px}</style>
