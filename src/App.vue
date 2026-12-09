@@ -8,7 +8,7 @@ import { useAuthStore } from './stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
-const logo=ref('/branding/conectacomunidad.svg')
+const logo=ref('/branding/conectacomunidad.webp')
 const contactos=ref([])
 const contactosFooter=computed(()=>['telefono','correo','whatsapp','direccion','horario','redes'].map(t=>contactos.value.find(x=>x.tipo===t)).filter(Boolean))
 function enlaceContacto(c){
@@ -42,9 +42,9 @@ async function cargarMarca(){
     const activos=Array.isArray(d)?d:Array.isArray(d.items)?d.items:[]
     contactos.value=activos.filter(x=>x.activo!==false&&x.valor&&x.valor!=='pendiente')
     const imagen=contactos.value.find(x=>x.tipo==='logo_portal')
-    logo.value=imagen?urlArchivo(imagen.valor):'/branding/conectacomunidad.svg'
+    logo.value=imagen?urlArchivo(imagen.valor):'/branding/conectacomunidad.webp'
   }catch{
-    logo.value='/branding/conectacomunidad.svg'
+    logo.value='/branding/conectacomunidad.webp'
     contactos.value=[]
   }
 }
@@ -106,7 +106,7 @@ function salir() {
     <footer class="site-footer">
       <div class="container footer-grid">
         <section class="footer-marca">
-          <RouterLink to="/" class="footer-logo"><img src="/branding/conectacomunidad.svg" alt="ConectaComunidad · Turismo comunitario Bolivia" loading="lazy"/></RouterLink>
+          <RouterLink to="/" class="footer-logo"><img src="/branding/conectacomunidad.webp" alt="ConectaComunidad · Turismo comunitario Bolivia" loading="lazy"/></RouterLink>
           <p>Experiencias, paisajes y comunidades que conectan.</p>
           <span class="footer-bolivia">Descubre Bolivia a tu manera.</span>
         </section>
