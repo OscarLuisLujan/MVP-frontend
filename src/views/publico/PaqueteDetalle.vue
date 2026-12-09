@@ -1,0 +1,187 @@
+<script setup>
+import { ref, onMounted, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
+import { obtenerPorId } from '../../api/paquetes'
+import { imagenes as imagenesApi } from '../../api/catalogos'
+import * as salidasApi from '../../api/salidas'
+import { urlArchivo } from '../../api/http'
+import { useAuthStore } from '../../stores/auth'
+import AlertaError from '../../components/AlertaError.vue'
+
+const props = defineProps({ id: { type: [String, Number], required: true } })
+const router = useRouter()
+const auth = useAuthStore()
+
+const paquete = ref(null)
+const imagenes = ref([])
+const salidas = ref([])
+const cargando = ref(true)
+const error = ref(null)
+const imagenActiva = ref(0)
+
+async function cargar() {
+  cargando.value = true
+  error.value = null
+  try {
+    const [p, imgs, sal] = await Promise.all([
+      obtenerPorId(props.id),
+      imagenesApi.porPaquete(props.id),
+      salidasApi.listarPorPaquete(props.id, { solo_disponibles: 'true' }),
+    ])
+    paquete.value = p
+    imagenes.value = imgs
+    salidas.value = sal
+    imagenActiva.value = 0
+  } catch (e) {
+    error.value = e
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(cargar)
+watch(() => props.id, cargar)
+
+function irAReservar(idSalida) {
+  if (!auth.autenticado) {
+    router.push({ name: 'login', query: { redirect: `/reservas/nueva/${idSalida}` } })
+    return
+  }
+  router.push({ name: 'reserva-nueva', params: { idSalida } })
+}
+</script>
+
+<template>
+  <div class="container paquete-detalle">
+    <AlertaError :error="error" />
+    <p v-if="cargando">Cargando…</p>
+
+    <template v-else-if="paquete">
+      <nav class="migas">
+        <RouterLink to="/">Paquetes</RouterLink> / {{ paquete.nombre }}
+      </nav>
+
+      <div class="paquete-detalle__layout">
+        <div>
+          <div class="galeria">
+            <div class="galeria__principal">
+              <img
+                v-if="imagenes.length"
+                :src="urlArchivo(imagenes[imagenActiva].ruta_imagen)"
+                :alt="imagenes[imagenActiva].descripcion || paquete.nombre"
+              />
+              <div v-else class="galeria__sin-imagen" aria-hidden="true"></div>
+            </div>
+            <div v-if="imagenes.length > 1" class="galeria__miniaturas">
+              <button
+                v-for="(img, i) in imagenes"
+                :key="img.id_imagen"
+                class="galeria__miniatura"
+                :class="{ activa: i === imagenActiva }"
+                @click="imagenActiva = i"
+              >
+                <img :src="urlArchivo(img.ruta_imagen)" :alt="''" />
+              </button>
+            </div>
+          </div>
+
+          <h1>{{ paquete.nombre }}</h1>
+          <p class="paquete-detalle__empresa">
+            Operado por <strong>{{ paquete.nombre_comercial || paquete.empresa?.nombre_comercial }}</strong>
+            · {{ paquete.duracion }}
+          </p>
+          <p>{{ paquete.descripcion }}</p>
+
+          <section v-if="paquete.actividades?.length" class="paquete-detalle__seccion">
+            <h2>Itinerario</h2>
+            <ol class="lista-itinerario">
+              <li v-for="a in paquete.actividades" :key="a.id_actividad">{{ a.descripcion || a.nombre }}</li>
+            </ol>
+          </section>
+
+          <section v-if="paquete.servicios?.length" class="paquete-detalle__seccion servicios">
+            <h2>Qué incluye</h2>
+            <div class="servicios__columnas">
+              <div>
+                <h3>Incluido</h3>
+                <ul>
+                  <li v-for="s in paquete.servicios.filter((s) => s.incluido)" :key="'i' + s.id_servicio">
+                    {{ s.detalle || s.nombre }}
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>No incluido</h3>
+                <ul>
+                  <li v-for="s in paquete.servicios.filter((s) => !s.incluido)" :key="'n' + s.id_servicio">
+                    {{ s.detalle || s.nombre }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="panel-salidas card">
+          <h2>Próximas salidas</h2>
+          <p v-if="!salidas.length" class="vacio">No hay salidas programadas por el momento.</p>
+          <ul v-else class="lista-salidas">
+            <li v-for="s in salidas" :key="s.id_salida" class="lista-salidas__item">
+              <div>
+                <strong>{{ s.fecha_salida }}</strong>
+                <span v-if="s.fecha_retorno"> — {{ s.fecha_retorno }}</span>
+                <p class="lista-salidas__detalle">
+                  {{ s.hora_salida }} · Bs {{ s.precio }} · {{ s.cupos_disponibles }} cupos disponibles
+                </p>
+              </div>
+              <button
+                class="btn btn-primary"
+                :disabled="s.cupos_disponibles === 0"
+                @click="irAReservar(s.id_salida)"
+              >
+                {{ s.cupos_disponibles === 0 ? 'Sin cupos' : 'Reservar' }}
+              </button>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.paquete-detalle { padding: 32px 0 64px; }
+.migas { color: var(--color-ink-soft); font-size: 0.9rem; margin-bottom: 20px; }
+.migas a { color: var(--color-ink-soft); }
+
+.paquete-detalle__layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 48px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .paquete-detalle__layout { grid-template-columns: 1fr; }
+}
+
+.galeria__principal { aspect-ratio: 16/9; border-radius: var(--radius-m); overflow: hidden; background: var(--color-bg); margin-bottom: 10px; }
+.galeria__principal img { width: 100%; height: 100%; object-fit: cover; }
+.galeria__sin-imagen { width: 100%; height: 100%; background: linear-gradient(135deg, #D9D9C7, #EEF0E6); }
+.galeria__miniaturas { display: flex; gap: 8px; }
+.galeria__miniatura { width: 64px; height: 48px; padding: 0; border: 2px solid transparent; border-radius: var(--radius-s); overflow: hidden; cursor: pointer; }
+.galeria__miniatura.activa { border-color: var(--color-carmin); }
+.galeria__miniatura img { width: 100%; height: 100%; object-fit: cover; }
+
+.paquete-detalle__empresa { color: var(--color-ink-soft); margin: 4px 0 20px; }
+.paquete-detalle__seccion { margin-top: 36px; }
+.lista-itinerario { padding-left: 20px; }
+.lista-itinerario li { margin-bottom: 6px; }
+.servicios__columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.servicios__columnas ul { padding-left: 18px; margin: 6px 0 0; }
+
+.panel-salidas { position: sticky; top: 92px; padding: 22px; }
+.lista-salidas { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.lista-salidas__item { padding-top: 14px; border-top: 1px solid var(--color-line); display: flex; flex-direction: column; gap: 10px; }
+.lista-salidas__item:first-child { padding-top: 0; border-top: none; }
+.lista-salidas__detalle { margin: 2px 0 0; color: var(--color-ink-soft); font-size: 0.88rem; }
+</style>

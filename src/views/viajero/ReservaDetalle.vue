@@ -1,0 +1,216 @@
+<script setup>
+import { ref, reactive, onMounted, computed } from 'vue'
+import * as reservasApi from '../../api/reservas'
+import * as pagosApi from '../../api/pagos'
+import { ESTADOS_RESERVA } from '../../api/reservas'
+import AlertaError from '../../components/AlertaError.vue'
+
+const props = defineProps({ id: { type: [String, Number], required: true } })
+
+const reserva = ref(null)
+const participantes = ref([])
+const pagos = ref([])
+const ultimoRechazo = ref(null)
+const cargando = ref(true)
+const error = ref(null)
+const accionando = ref(false)
+const mensajeAccion = ref(null)
+
+const archivo = reactive({ comprobante: null })
+
+const anticipoEsperado = computed(() => {
+  if (!reserva.value) return null
+  return (Number(reserva.value.precio_total) / 2).toFixed(2)
+})
+
+const puedeSubirComprobante = computed(() =>
+  reserva.value && ['pendiente_pago', 'rechazada'].includes(reserva.value.estado)
+)
+const puedeEditar = computed(() =>
+  reserva.value && ['pendiente_pago', 'pendiente_revision', 'rechazada'].includes(reserva.value.estado)
+)
+const puedeCancelar = computed(() =>
+  reserva.value && !['cancelada', 'anulada', 'confirmada'].includes(reserva.value.estado) || reserva.value?.estado === 'rechazada'
+)
+
+async function cargarTodo() {
+  cargando.value = true
+  error.value = null
+  try {
+    reserva.value = await reservasApi.obtener(props.id)
+    try {
+      participantes.value = await reservasApi.participantes.porReserva(props.id)
+    } catch {
+      participantes.value = []
+    }
+    try {
+      pagos.value = await pagosApi.listarPorReserva(props.id)
+    } catch {
+      pagos.value = []
+    }
+    if (reserva.value.estado === 'rechazada') {
+      try {
+        ultimoRechazo.value = await pagosApi.ultimoRechazo(props.id)
+      } catch {
+        ultimoRechazo.value = null
+      }
+    }
+  } catch (e) {
+    error.value = e
+  } finally {
+    cargando.value = false
+  }
+}
+
+onMounted(cargarTodo)
+
+function seleccionarArchivo(evento) {
+  archivo.comprobante = evento.target.files[0] || null
+}
+
+async function enviarComprobante() {
+  if (!archivo.comprobante) return
+  accionando.value = true
+  error.value = null
+  mensajeAccion.value = null
+  try {
+    await pagosApi.registrarAnticipo({
+      id_reserva: reserva.value.id_reserva,
+      monto: anticipoEsperado.value,
+      comprobante: archivo.comprobante,
+    })
+    mensajeAccion.value = 'Comprobante enviado. Quedará en revisión administrativa.'
+    archivo.comprobante = null
+    await cargarTodo()
+  } catch (e) {
+    error.value = e
+  } finally {
+    accionando.value = false
+  }
+}
+
+async function cancelarReserva() {
+  accionando.value = true
+  error.value = null
+  try {
+    await reservasApi.cancelar(reserva.value.id_reserva)
+    mensajeAccion.value = 'Reserva cancelada.'
+    await cargarTodo()
+  } catch (e) {
+    error.value = e
+  } finally {
+    accionando.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="container reserva-detalle">
+    <AlertaError :error="error" />
+    <p v-if="cargando">Cargando…</p>
+
+    <template v-else-if="reserva">
+      <div class="reserva-detalle__cabecera">
+        <div>
+          <h1>Reserva {{ reserva.codigo_reserva || ('#' + reserva.id_reserva) }}</h1>
+          <p class="reserva-detalle__fecha">Creada el {{ reserva.fecha_reserva }}</p>
+        </div>
+        <span class="badge" :class="ESTADOS_RESERVA[reserva.estado]?.clase">
+          {{ ESTADOS_RESERVA[reserva.estado]?.etiqueta || reserva.estado }}
+        </span>
+      </div>
+
+      <p v-if="mensajeAccion" class="alert ok">{{ mensajeAccion }}</p>
+
+      <div class="reserva-detalle__layout">
+        <div>
+          <section class="card seccion">
+            <h2>Resumen</h2>
+            <dl class="definiciones">
+              <dt>Personas</dt><dd>{{ reserva.cantidad_personas }}</dd>
+              <dt>Contacto</dt><dd>{{ reserva.nombre_contacto }} · {{ reserva.telefono_contacto }}</dd>
+              <dt>Precio unitario</dt><dd>Bs {{ reserva.precio_unitario }}</dd>
+              <dt>Precio total</dt><dd><strong>Bs {{ reserva.precio_total }}</strong></dd>
+              <dt v-if="reserva.observaciones">Observaciones</dt><dd v-if="reserva.observaciones">{{ reserva.observaciones }}</dd>
+            </dl>
+          </section>
+
+          <section v-if="participantes.length" class="card seccion">
+            <h2>Participantes</h2>
+            <ul class="lista-participantes">
+              <li v-for="p in participantes" :key="p.id_participante">
+                {{ p.nombres }} {{ p.apellidos }}
+                <span v-if="p.documento_identidad"> · {{ p.documento_identidad }}</span>
+              </li>
+            </ul>
+          </section>
+
+          <section v-if="ultimoRechazo" class="card seccion alert danger" style="margin:0 0 20px;">
+            <h2 style="margin-bottom:6px;">Comprobante rechazado</h2>
+            <p>{{ ultimoRechazo.motivo_rechazo }}</p>
+          </section>
+
+          <section v-if="puedeSubirComprobante" class="card seccion">
+            <h2>Anticipo</h2>
+            <p>
+              Sube el comprobante del anticipo (50% del total): <strong>Bs {{ anticipoEsperado }}</strong>.
+              El backend verifica el importe exacto antes de aceptarlo.
+            </p>
+            <input type="file" accept="image/*,application/pdf" @change="seleccionarArchivo" />
+            <button
+              class="btn btn-primary"
+              style="margin-top:14px;"
+              :disabled="!archivo.comprobante || accionando"
+              @click="enviarComprobante"
+            >
+              {{ accionando ? 'Enviando…' : 'Enviar comprobante' }}
+            </button>
+          </section>
+
+          <section v-if="pagos.length" class="card seccion">
+            <h2>Historial de pagos</h2>
+            <ul class="lista-pagos">
+              <li v-for="p in pagos" :key="p.id_pago">
+                Bs {{ p.monto }} ·
+                <span class="badge" :class="{ ok: p.estado === 'verificado', danger: p.estado === 'rechazado', warn: p.estado === 'pendiente' }">
+                  {{ p.estado }}
+                </span>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <aside class="card seccion acciones">
+          <h2>Acciones</h2>
+          <button
+            v-if="puedeCancelar"
+            class="btn btn-ghost"
+            style="width:100%;"
+            :disabled="accionando"
+            @click="cancelarReserva"
+          >
+            Cancelar reserva
+          </button>
+          <p class="acciones__nota">
+            Puedes cancelar hasta 7 días antes de la salida. Una reserva rechazada se puede cancelar sin penalización.
+          </p>
+        </aside>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.reserva-detalle { padding: 40px 0 64px; }
+.reserva-detalle__cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.reserva-detalle__fecha { color: var(--color-ink-soft); margin: 4px 0 0; }
+.reserva-detalle__layout { display: grid; grid-template-columns: 1fr 260px; gap: 28px; align-items: start; }
+@media (max-width: 860px) { .reserva-detalle__layout { grid-template-columns: 1fr; } }
+.seccion { padding: 22px; margin-bottom: 20px; }
+.seccion h2 { font-size: 1.1rem; margin-bottom: 12px; }
+.definiciones { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
+.definiciones dt { color: var(--color-ink-soft); font-size: 0.88rem; }
+.definiciones dd { margin: 0; }
+.lista-participantes, .lista-pagos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.acciones__nota { color: var(--color-ink-soft); font-size: 0.85rem; margin-top: 12px; }
+</style>

@@ -1,0 +1,227 @@
+<script setup>
+import { reactive, ref, onMounted, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import * as paquetesApi from '../../api/paquetes'
+import { ubicaciones, actividades as actividadesApi, servicios as serviciosApi, imagenes as imagenesApi } from '../../api/catalogos'
+import { urlArchivo } from '../../api/http'
+import AlertaError from '../../components/AlertaError.vue'
+
+const props = defineProps({ id: { type: [String, Number], default: null } })
+const router = useRouter()
+const esEdicion = computed(() => Boolean(props.id))
+
+const departamentos = ref([])
+const municipiosDestino = ref([])
+const catalogoActividades = ref([])
+const catalogoServicios = ref([])
+const imagenesPaquete = ref([])
+
+const form = reactive({
+  id_departamento_destino: '',
+  id_municipio_destino: '',
+  nombre: '',
+  descripcion: '',
+  duracion: '',
+  actividades: [],
+  servicios: [],
+})
+
+const cargando = ref(Boolean(props.id))
+const guardando = ref(false)
+const error = ref(null)
+const mensaje = ref(null)
+const archivosNuevos = ref([])
+
+onMounted(async () => {
+  departamentos.value = await ubicaciones.departamentos()
+  catalogoActividades.value = await actividadesApi.listar()
+  catalogoServicios.value = await serviciosApi.listar()
+
+  if (esEdicion.value) {
+    const p = await paquetesApi.obtenerFichaPrivada(props.id)
+    form.id_departamento_destino = p.id_departamento_destino
+    form.id_municipio_destino = p.id_municipio_destino || ''
+    form.nombre = p.nombre
+    form.descripcion = p.descripcion
+    form.duracion = p.duracion
+    form.actividades = (p.actividades || []).map((a) => ({ id_actividad: a.id_actividad, descripcion: a.descripcion, orden: a.orden }))
+    form.servicios = (p.servicios || []).map((s) => ({ id_servicio: s.id_servicio, incluido: s.incluido, detalle: s.detalle }))
+    if (form.id_departamento_destino) await cargarMunicipios()
+    imagenesPaquete.value = await imagenesApi.porPaquete(props.id)
+    cargando.value = false
+  }
+})
+
+async function cargarMunicipios() {
+  if (!form.id_departamento_destino) { municipiosDestino.value = []; return }
+  municipiosDestino.value = await ubicaciones.municipios(form.id_departamento_destino)
+}
+
+function agregarActividad() {
+  form.actividades.push({ id_actividad: catalogoActividades.value[0]?.id_actividad || '', descripcion: '', orden: form.actividades.length + 1 })
+}
+function quitarActividad(i) { form.actividades.splice(i, 1) }
+
+function agregarServicio() {
+  form.servicios.push({ id_servicio: catalogoServicios.value[0]?.id_servicio || '', incluido: true, detalle: '' })
+}
+function quitarServicio(i) { form.servicios.splice(i, 1) }
+
+async function guardar() {
+  guardando.value = true
+  error.value = null
+  mensaje.value = null
+  try {
+    const payload = {
+      id_departamento_destino: Number(form.id_departamento_destino),
+      nombre: form.nombre,
+      descripcion: form.descripcion,
+      duracion: form.duracion,
+      actividades: form.actividades,
+      servicios: form.servicios,
+    }
+    if (form.id_municipio_destino) payload.id_municipio_destino = Number(form.id_municipio_destino)
+
+    if (esEdicion.value) {
+      await paquetesApi.editar(props.id, payload)
+      mensaje.value = 'Paquete actualizado. Si estaba aprobado, vuelve a quedar pendiente de revisión.'
+    } else {
+      const creado = await paquetesApi.crear(payload)
+      mensaje.value = 'Paquete creado.'
+      router.replace({ name: 'empresa-paquete-editar', params: { id: creado.id_paquete } })
+      return
+    }
+  } catch (e) {
+    error.value = e
+  } finally {
+    guardando.value = false
+  }
+}
+
+function seleccionarImagenes(evento) {
+  archivosNuevos.value = Array.from(evento.target.files || [])
+}
+
+async function subirImagenes() {
+  if (!archivosNuevos.value.length) return
+  error.value = null
+  try {
+    await imagenesApi.subir(props.id, archivosNuevos.value, { esPortada: imagenesPaquete.value.length === 0 })
+    imagenesPaquete.value = await imagenesApi.porPaquete(props.id)
+    archivosNuevos.value = []
+  } catch (e) {
+    error.value = e
+  }
+}
+
+async function eliminarImagen(id) {
+  error.value = null
+  try {
+    await imagenesApi.eliminar(id)
+    imagenesPaquete.value = imagenesPaquete.value.filter((i) => i.id_imagen !== id)
+  } catch (e) {
+    error.value = e
+  }
+}
+</script>
+
+<template>
+  <div class="container paquete-formulario">
+    <h1>{{ esEdicion ? 'Editar paquete' : 'Crear paquete' }}</h1>
+
+    <AlertaError :error="error" />
+    <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
+    <p v-if="cargando">Cargando…</p>
+
+    <form v-else class="card formulario" @submit.prevent="guardar">
+      <div class="field">
+        <label for="nombre">Nombre del paquete</label>
+        <input id="nombre" v-model="form.nombre" required />
+      </div>
+      <div class="field">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" v-model="form.descripcion" rows="3" required></textarea>
+      </div>
+      <div class="field-fila">
+        <div class="field">
+          <label for="duracion">Duración</label>
+          <input id="duracion" v-model="form.duracion" placeholder="2 días" required />
+        </div>
+        <div class="field">
+          <label for="departamento">Departamento de destino</label>
+          <select id="departamento" v-model="form.id_departamento_destino" required @change="cargarMunicipios">
+            <option value="" disabled>Selecciona…</option>
+            <option v-for="d in departamentos" :key="d.id_departamento" :value="d.id_departamento">{{ d.nombre }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="municipio">Municipio de destino (opcional)</label>
+          <select id="municipio" v-model="form.id_municipio_destino">
+            <option value="">Sin especificar</option>
+            <option v-for="m in municipiosDestino" :key="m.id_municipio" :value="m.id_municipio">{{ m.nombre }}</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>Itinerario</h2>
+      <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
+        <select v-model="a.id_actividad" required>
+          <option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.id_actividad">{{ opt.nombre }}</option>
+        </select>
+        <input v-model="a.descripcion" placeholder="Descripción en este paquete" />
+        <input v-model.number="a.orden" type="number" min="1" style="width:80px" placeholder="Orden" />
+        <button type="button" class="btn btn-quiet" @click="quitarActividad(i)">Quitar</button>
+      </div>
+      <button type="button" class="btn btn-ghost" @click="agregarActividad">+ Añadir actividad</button>
+
+      <h2>Servicios</h2>
+      <div v-for="(s, i) in form.servicios" :key="i" class="fila-dinamica">
+        <select v-model="s.id_servicio" required>
+          <option v-for="opt in catalogoServicios" :key="opt.id_servicio" :value="opt.id_servicio">{{ opt.nombre }}</option>
+        </select>
+        <label class="fila-dinamica__check">
+          <input type="checkbox" v-model="s.incluido" /> Incluido
+        </label>
+        <input v-model="s.detalle" placeholder="Detalle" />
+        <button type="button" class="btn btn-quiet" @click="quitarServicio(i)">Quitar</button>
+      </div>
+      <button type="button" class="btn btn-ghost" @click="agregarServicio">+ Añadir servicio</button>
+
+      <div class="formulario__guardar">
+        <button type="submit" class="btn btn-primary" :disabled="guardando">
+          {{ guardando ? 'Guardando…' : 'Guardar paquete' }}
+        </button>
+      </div>
+    </form>
+
+    <section v-if="esEdicion && !cargando" class="card formulario imagenes-paquete">
+      <h2>Imágenes</h2>
+      <div v-if="imagenesPaquete.length" class="imagenes-paquete__grilla">
+        <div v-for="img in imagenesPaquete" :key="img.id_imagen" class="imagenes-paquete__item">
+          <img :src="urlArchivo(img.ruta_imagen)" :alt="img.descripcion || ''" />
+          <span v-if="img.es_portada" class="badge ok">Portada</span>
+          <button class="btn btn-quiet" @click="eliminarImagen(img.id_imagen)">Eliminar</button>
+        </div>
+      </div>
+      <input type="file" multiple accept="image/*" @change="seleccionarImagenes" />
+      <button class="btn btn-ghost" style="margin-top:10px;" :disabled="!archivosNuevos.length" @click="subirImagenes">
+        Subir imágenes seleccionadas
+      </button>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.paquete-formulario { padding: 40px 0 64px; max-width: 760px; }
+.formulario { padding: 28px; margin-bottom: 24px; }
+.formulario h2 { font-size: 1.1rem; margin: 24px 0 12px; }
+.field-fila { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.fila-dinamica { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+.fila-dinamica select, .fila-dinamica input[type="text"], .fila-dinamica input:not([type]) { border: 1px solid var(--color-line); border-radius: var(--radius-s); padding: 8px 10px; }
+.fila-dinamica__check { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+.formulario__guardar { margin-top: 24px; }
+textarea { border: 1px solid var(--color-line); border-radius: var(--radius-s); padding: 10px 12px; width: 100%; resize: vertical; }
+.imagenes-paquete__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.imagenes-paquete__item { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.imagenes-paquete__item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius-s); }
+</style>

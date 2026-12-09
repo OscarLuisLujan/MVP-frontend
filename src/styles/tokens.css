@@ -1,0 +1,138 @@
+/* ConectaComunidad — sistema de diseño
+   Paleta inspirada en el altiplano y los textiles andinos (aguayo):
+   fondo piedra verdosa, tinta noche de altiplano, carmín y oro tejido. */
+:root {
+  --color-bg: #EEF0E6;
+  --color-surface: #FFFFFF;
+  --color-ink: #1B2A3A;
+  --color-ink-soft: #4B5A68;
+  --color-line: #D6D7C9;
+  --color-carmin: #A52440;
+  --color-carmin-deep: #7E1A31;
+  --color-oro: #C98A2E;
+  --color-titicaca: #2B6E63;
+  --color-danger: #A52440;
+  --color-warn: #C98A2E;
+  --color-ok: #2B6E63;
+
+  --font-display: "Fraunces", "Iowan Old Style", serif;
+  --font-body: "Public Sans", "Segoe UI", sans-serif;
+
+  --radius-s: 4px;
+  --radius-m: 8px;
+
+  --shadow-card: 0 1px 2px rgba(27, 42, 58, 0.08), 0 4px 16px rgba(27, 42, 58, 0.06);
+
+  --container-w: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+h1 { font-size: clamp(2.1rem, 3.4vw, 3.4rem); }
+h2 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); }
+h3 { font-size: 1.2rem; }
+
+p { max-width: 62ch; }
+
+a { color: var(--color-carmin-deep); }
+
+button, input, select, textarea { font-family: inherit; font-size: 1rem; }
+
+.container {
+  max-width: var(--container-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: var(--radius-s);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease;
+  text-decoration: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btn-primary { background: var(--color-carmin); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-carmin-deep); }
+
+.btn-ghost { background: transparent; border-color: var(--color-line); color: var(--color-ink); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--color-ink); }
+
+.btn-quiet { background: transparent; color: var(--color-ink-soft); padding: 11px 8px; }
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-card);
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-soft); }
+.field input, .field select, .field textarea {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--color-ink);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: 2px solid var(--color-titicaca);
+  outline-offset: 1px;
+}
+.field .error { color: var(--color-danger); font-size: 0.85rem; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+}
+.badge.ok { background: rgba(43,110,99,0.1); color: var(--color-titicaca); border-color: transparent; }
+.badge.warn { background: rgba(201,138,46,0.12); color: var(--color-oro); border-color: transparent; }
+.badge.danger { background: rgba(165,36,64,0.1); color: var(--color-carmin); border-color: transparent; }
+
+.alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--color-line);
+  margin-bottom: 16px;
+  font-size: 0.94rem;
+}
+.alert.danger { background: rgba(165,36,64,0.07); border-color: rgba(165,36,64,0.3); color: var(--color-carmin-deep); }
+.alert.ok { background: rgba(43,110,99,0.08); border-color: rgba(43,110,99,0.3); color: var(--color-titicaca); }
+
+:focus-visible { outline: 2px solid var(--color-titicaca); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

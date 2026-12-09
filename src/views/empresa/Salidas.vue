@@ -1,0 +1,140 @@
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import * as salidasApi from '../../api/salidas'
+import AlertaError from '../../components/AlertaError.vue'
+
+const props = defineProps({ id: { type: [String, Number], required: true } })
+
+const salidas = ref([])
+const cargando = ref(true)
+const error = ref(null)
+const mensaje = ref(null)
+const creando = ref(false)
+
+const form = reactive({
+  fecha_salida: '',
+  fecha_retorno: '',
+  hora_salida: '',
+  hora_retorno: '',
+  capacidad_maxima: 20,
+  precio: '',
+})
+
+async function cargar() {
+  cargando.value = true
+  error.value = null
+  try {
+    salidas.value = await salidasApi.listarPorPaquete(props.id, {})
+  } catch (e) {
+    error.value = e
+  } finally {
+    cargando.value = false
+  }
+}
+onMounted(cargar)
+
+async function crearSalida() {
+  creando.value = true
+  error.value = null
+  mensaje.value = null
+  try {
+    await salidasApi.crear({
+      id_paquete: Number(props.id),
+      fecha_salida: form.fecha_salida,
+      fecha_retorno: form.fecha_retorno || undefined,
+      hora_salida: form.hora_salida,
+      hora_retorno: form.hora_retorno || undefined,
+      capacidad_maxima: Number(form.capacidad_maxima),
+      precio: Number(form.precio),
+    })
+    mensaje.value = 'Salida creada.'
+    form.fecha_salida = ''; form.fecha_retorno = ''; form.hora_salida = ''; form.hora_retorno = ''; form.precio = ''
+    cargar()
+  } catch (e) {
+    error.value = e
+  } finally {
+    creando.value = false
+  }
+}
+
+async function cambiarEstado(id, estado) {
+  error.value = null
+  try {
+    await salidasApi.cambiarEstado(id, estado)
+    cargar()
+  } catch (e) {
+    error.value = e
+  }
+}
+</script>
+
+<template>
+  <div class="container panel-salidas-empresa">
+    <h1>Salidas del paquete</h1>
+
+    <AlertaError :error="error" />
+    <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
+
+    <form class="card formulario-salida" @submit.prevent="crearSalida">
+      <h2>Nueva salida</h2>
+      <div class="formulario-salida__fila">
+        <div class="field">
+          <label>Fecha de salida</label>
+          <input v-model="form.fecha_salida" type="date" required />
+        </div>
+        <div class="field">
+          <label>Fecha de retorno</label>
+          <input v-model="form.fecha_retorno" type="date" />
+        </div>
+        <div class="field">
+          <label>Hora de salida</label>
+          <input v-model="form.hora_salida" type="time" required />
+        </div>
+        <div class="field">
+          <label>Hora de retorno</label>
+          <input v-model="form.hora_retorno" type="time" />
+        </div>
+      </div>
+      <div class="formulario-salida__fila">
+        <div class="field">
+          <label>Capacidad máxima</label>
+          <input v-model.number="form.capacidad_maxima" type="number" min="1" max="1000" required />
+        </div>
+        <div class="field">
+          <label>Precio (Bs)</label>
+          <input v-model.number="form.precio" type="number" min="0.01" step="0.01" required />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" :disabled="creando">
+        {{ creando ? 'Creando…' : 'Crear salida' }}
+      </button>
+    </form>
+
+    <p v-if="cargando">Cargando…</p>
+    <table v-else class="tabla">
+      <thead>
+        <tr><th>Fecha</th><th>Precio</th><th>Cupos</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="s in salidas" :key="s.id_salida">
+          <td>{{ s.fecha_salida }} · {{ s.hora_salida }}</td>
+          <td>Bs {{ s.precio }}</td>
+          <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
+          <td><span class="badge">{{ s.estado }}</span></td>
+          <td>
+            <button v-if="s.estado === 'programada'" class="btn btn-quiet" @click="cambiarEstado(s.id_salida, 'cancelada')">Cancelar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<style scoped>
+.panel-salidas-empresa { padding: 40px 0 64px; }
+.formulario-salida { padding: 24px; margin: 24px 0 32px; }
+.formulario-salida h2 { font-size: 1.1rem; margin-bottom: 14px; }
+.formulario-salida__fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tabla { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-m); overflow: hidden; }
+.tabla th, .tabla td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--color-line); }
+</style>
