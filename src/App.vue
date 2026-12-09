@@ -40,8 +40,8 @@ function salir() {
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
-          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#203B50"/><circle cx="27" cy="10" r="4" fill="#F5A64A"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#E46D4E" stroke-width="2"/></svg>
-          <span>ConectaComunidad<small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
+          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#352650"/><circle cx="27" cy="10" r="4" fill="#FFC568"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#C43D79" stroke-width="2"/></svg>
+          <span class="marca-texto">Conecta<span class="marca-comunidad">Comunidad</span><small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
         </RouterLink>
 
         <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
@@ -198,4 +198,13 @@ main { flex: 1; }
 @media(max-width:980px){.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{gap:16px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{padding:10px 8px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal{gap:2px}}
 @media(max-width:800px){.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header{position:sticky}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{min-height:72px;position:relative;flex-wrap:nowrap;padding-block:12px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca{font-size:1.06rem}.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca svg{width:35px;height:35px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .menu-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;margin-left:auto;border:1px solid #d8e2e8;background:#fff;border-radius:11px;color:#193348;cursor:pointer}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal{display:none;position:absolute;top:calc(100% - 1px);left:16px;right:16px;z-index:32;padding:16px;background:#fff;border:1px solid #dce5eb;border-radius:0 0 16px 16px;box-shadow:0 16px 26px rgba(23,45,60,.15);margin:0;flex-direction:column;align-items:stretch;gap:7px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal--abierta{display:flex}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{display:block;padding:13px 14px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal .btn{justify-content:center;min-height:47px}}
 @media(prefers-reduced-motion:no-preference){.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-principal--abierta{animation:menu-apertura .22s cubic-bezier(.16,1,.3,1)}@keyframes menu-apertura{from{opacity:.65;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+<style>
+.app-shell[data-role][data-theme] .marca-comunidad{color:#a82e68}
+.app-shell[data-role][data-theme="dark"] .marca-comunidad{color:#ff9bc4}
+.app-shell[data-role][data-theme] .marca-rol{font-size:.72rem;letter-spacing:0;color:var(--color-ink-soft)}
+.app-shell[data-role][data-theme] .site-header__inner{height:auto;min-height:80px}
+.app-shell[data-role][data-theme] .workspace-inner a{font-size:.875rem;line-height:1.5}
+.app-shell[data-role][data-theme] .workspace-inner strong{font-size:1rem}
+@media(max-width:800px){.app-shell[data-role][data-theme] .marca{font-size:1rem;white-space:normal}.app-shell[data-role][data-theme] .site-header__inner{gap:8px;min-height:72px}}
 </style>
