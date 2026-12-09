@@ -13,9 +13,17 @@ const menuAbierto=ref(false)
 const tema=ref(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
 function cambiarTema(){
   const siguiente=tema.value==='dark'?'light':'dark'
-  tema.value=siguiente
-  document.documentElement.dataset.theme=siguiente
-  try{localStorage.setItem('conectacomunidad-tema',siguiente)}catch{}
+  const aplicar=()=>{
+    tema.value=siguiente
+    document.documentElement.dataset.theme=siguiente
+    try{localStorage.setItem('conectacomunidad-tema',siguiente)}catch{}
+  }
+  const reduceMovimiento=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(document.startViewTransition && !reduceMovimiento){
+    document.startViewTransition(aplicar)
+  }else{
+    aplicar()
+  }
 }
 watch(()=>route.fullPath,()=>{menuAbierto.value=false})
 async function cargarMarca(){try{const d=await soporte.listarActivos();logo.value=(d.items??d).find(x=>x.tipo==='logo_portal'&&x.valor!=='pendiente')?.valor||''}catch{logo.value=''}}
