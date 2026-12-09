@@ -111,9 +111,9 @@ watch(() => filtros.page, cargar)
           <div v-else class="tarjeta-paquete__sin-imagen" aria-hidden="true"></div>
         </div>
         <div class="tarjeta-paquete__cuerpo">
-          <span class="badge">{{ p.nombre_municipio || p.nombre_departamento }}</span>
+          <span class="badge">{{ p.municipio_destino_nombre || p.departamento_destino_nombre }}</span>
           <h3>{{ p.nombre }}</h3>
-          <p class="tarjeta-paquete__empresa">{{ p.nombre_comercial }}</p>
+          <p class="tarjeta-paquete__empresa">{{ p.empresa_nombre }}</p>
           <div class="tarjeta-paquete__pie">
             <span v-if="p.precio_minimo" class="tarjeta-paquete__precio">Desde Bs {{ p.precio_minimo }}</span>
             <span v-if="p.proxima_salida" class="tarjeta-paquete__fecha">{{ p.proxima_salida }}</span>
