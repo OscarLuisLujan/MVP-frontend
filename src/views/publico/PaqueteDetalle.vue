@@ -4,7 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { obtenerPorId } from '../../api/paquetes'
 import { imagenes as imagenesApi } from '../../api/catalogos'
 import * as salidasApi from '../../api/salidas'
-import { urlArchivo } from '../../api/http'
+import http, { urlArchivo } from '../../api/http'
 import { useAuthStore } from '../../stores/auth'
 import AlertaError from '../../components/AlertaError.vue'
 
@@ -39,8 +39,11 @@ async function cargar() {
   }
 }
 
-onMounted(cargar)
-watch(() => props.id, cargar)
+const opiniones=ref([]), errorOpiniones=ref(null), paginaOpiniones=ref(1), totalOpiniones=ref(0)
+async function cargarOpiniones(){errorOpiniones.value=null;try{const {data}=await http.get('/observaciones/paquete/'+props.id,{params:{page:paginaOpiniones.value,limit:10}});opiniones.value=data.items??data;totalOpiniones.value=data.total??opiniones.value.length}catch(e){errorOpiniones.value=e}}
+async function moderar(o){if(!confirm('¿Eliminar esta valoración?'))return;try{await http.delete('/observaciones/'+o.id_observacion);await cargarOpiniones()}catch(e){errorOpiniones.value=e}}
+onMounted(()=>{cargar();cargarOpiniones()})
+watch(() => props.id, ()=>{paginaOpiniones.value=1;cargar();cargarOpiniones()})
 
 function irAReservar(idSalida) {
   if (!auth.autenticado) {
@@ -101,7 +104,8 @@ function irAReservar(idSalida) {
             </ol>
           </section>
 
-          <section v-if="paquete.servicios?.length" class="paquete-detalle__seccion servicios">
+          <section class="paquete-detalle__seccion"><h2>Opiniones de viajeros</h2><AlertaError :error="errorOpiniones"/><p v-if="!opiniones.length">Aún no hay valoraciones.</p><article v-for="o in opiniones" :key="o.id_observacion" class="card" style="padding:16px;margin:10px 0"><strong style="color:#A56B00" :aria-label="o.calificacion+' de 5 estrellas'">{{'★'.repeat(Number(o.calificacion))}}{{'☆'.repeat(5-Number(o.calificacion))}}</strong><p>{{o.comentario}}</p><button v-if="auth.esSuperadmin" class="btn btn-quiet" @click="moderar(o)">Eliminar valoración</button></article><button class="btn btn-ghost" :disabled="paginaOpiniones===1" @click="paginaOpiniones--;cargarOpiniones()">Anterior</button><button class="btn btn-ghost" :disabled="paginaOpiniones*10>=totalOpiniones" @click="paginaOpiniones++;cargarOpiniones()">Siguiente</button></section>
+<section v-if="paquete.servicios?.length" class="paquete-detalle__seccion servicios">
             <h2>Qué incluye</h2>
             <div class="servicios__columnas">
               <div>
