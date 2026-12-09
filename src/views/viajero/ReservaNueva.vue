@@ -24,7 +24,7 @@ const form = reactive({
 })
 
 function ajustarParticipantes() {
-  const cantidad = Number(form.cantidad_personas) || 1
+  const cantidad = Math.max(1, Math.min(50, Math.trunc(Number(form.cantidad_personas) || 1)))
   const actual = form.participantes.length
   if (cantidad > actual) {
     for (let i = actual; i < cantidad; i++) {
@@ -103,7 +103,7 @@ async function enviar() {
               v-model.number="form.cantidad_personas"
               type="number"
               min="1"
-              max="50"
+               :max="Math.min(50, Number(salida.cupos_disponibles))"
               required
             />
           </div>
