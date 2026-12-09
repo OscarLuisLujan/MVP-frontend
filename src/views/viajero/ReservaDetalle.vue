@@ -64,6 +64,12 @@ async function cargarTodo() {
   }
 }
 
+async function guardarContacto() {
+  try { await reservasApi.editarContacto(props.id, { nombre_contacto: reserva.value.nombre_contacto, telefono_contacto: reserva.value.telefono_contacto || '', observaciones: reserva.value.observaciones || '' }); await cargarTodo() } catch(e) { error.value = e }
+}
+async function guardarParticipante(p) {
+  try { await reservasApi.participantes.editar(p.id_participante, { nombres:p.nombres, apellidos:p.apellidos, documento_identidad:p.documento_identidad || '', telefono:p.telefono || '', ...(p.correo ? {correo:p.correo}: {}) }); await cargarTodo() } catch(e) { error.value = e }
+}
 onMounted(cargarTodo)
 
 function seleccionarArchivo(evento) {
@@ -138,12 +144,27 @@ async function cancelarReserva() {
             </dl>
           </section>
 
-          <section v-if="participantes.length" class="card seccion">
+          <form v-if="puedeEditar" class="card seccion" @submit.prevent="guardarContacto">
+<h2>Editar contacto</h2>
+<label>Nombre <input v-model="reserva.nombre_contacto" required minlength="2" maxlength="150" /></label>
+<label>Teléfono <input v-model="reserva.telefono_contacto" maxlength="30" /></label>
+<label>Observaciones <textarea v-model="reserva.observaciones" maxlength="1000" /></label>
+<button class="btn btn-primary">Guardar contacto</button>
+</form>
+<section v-if="participantes.length" class="card seccion">
             <h2>Participantes</h2>
             <ul class="lista-participantes">
               <li v-for="p in participantes" :key="p.id_participante">
                 {{ p.nombres }} {{ p.apellidos }}
                 <span v-if="p.documento_identidad"> · {{ p.documento_identidad }}</span>
+<form v-if="puedeEditar" @submit.prevent="guardarParticipante(p)">
+<label>Nombres <input v-model="p.nombres" required maxlength="100" /></label>
+<label>Apellidos <input v-model="p.apellidos" required maxlength="100" /></label>
+<label>Documento <input v-model="p.documento_identidad" maxlength="30" /></label>
+<label>Teléfono <input v-model="p.telefono" maxlength="30" /></label>
+<label>Correo <input v-model="p.correo" type="email" /></label>
+<button class="btn btn-ghost">Guardar participante</button>
+</form>
               </li>
             </ul>
           </section>
