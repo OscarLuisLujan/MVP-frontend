@@ -1,5 +1,8 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import http from '../../api/http'
+import {useRouter} from 'vue-router'
+const router=useRouter()
 import * as salidasApi from '../../api/salidas'
 import { horarios } from '../../api/catalogos'
 import { obtenerFichaPrivada } from '../../api/paquetes'
@@ -42,7 +45,7 @@ async function cargar() {
   cargando.value = true
   error.value = null
   try {
-    salidas.value = await salidasApi.listarPorPaquete(props.id, {})
+    salidas.value = (await http.get('/salidas/privadas/paquete/'+props.id)).data
   } catch (e) {
     error.value = e
   } finally {
@@ -90,7 +93,7 @@ async function cambiarEstado(id, estado) {
 
 <template>
   <div class="container panel-salidas-empresa">
-    <h1>Salidas del paquete</h1>
+    <h1>Salidas del paquete</h1><p v-if="!cargando&&!salidas.some(s=>s.estado==='programada'&&s.fecha_salida>=new Date().toLocaleDateString('sv-SE'))" class="alert warn">Debes registrar al menos una salida futura para solicitar aprobación.</p><button class="btn btn-primary" :disabled="cargando||!salidas.some(s=>s.estado==='programada'&&s.fecha_salida>=new Date().toLocaleDateString('sv-SE'))" @click="router.push('/empresa/paquetes')">Finalizar y volver a mis paquetes</button>
 
     <AlertaError :error="error" />
     <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
@@ -134,14 +137,14 @@ async function cambiarEstado(id, estado) {
     <p v-if="cargando">Cargando…</p>
     <table v-else class="tabla">
       <thead>
-        <tr><th>Fecha</th><th>Precio</th><th>Cupos</th><th>Estado</th><th></th></tr>
+        <tr><th>Fecha</th><th>Precio</th><th>Cupos</th><th>Estado</th><th>Resumen financiero</th><th>Acciones</th></tr>
       </thead>
       <tbody>
         <tr v-for="s in salidas" :key="s.id_salida">
           <td>{{ s.fecha_salida }} · {{ s.hora_salida }}</td>
           <td>Bs {{ s.precio }}</td>
           <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
-          <td><span class="badge">{{ s.estado }}</span></td>
+          <td><span class="badge">{{ s.estado }}</span></td><td><dl class="finanzas-salida"><dt>Inscritos confirmados</dt><dd>{{s.inscritos_confirmados}}</dd><dt>Anticipos verificados</dt><dd>Bs {{s.anticipo_verificado}}</dd><dt>Comisión (10% del anticipo)</dt><dd>Bs {{s.comision}}</dd><dt>Liquidación estimada</dt><dd>Bs {{s.neto_anticipo}}</dd><dt>Saldo directo por cobrar</dt><dd>Bs {{s.saldo_directo}}</dd></dl></td>
           <td>
             <button class="btn btn-ghost" @click="abrirAgenda(s.id_salida)">Horarios</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="editarSalida(s)">Editar</button>
@@ -173,4 +176,5 @@ async function cambiarEstado(id, estado) {
 .formulario-salida__fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .tabla { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-m); overflow: hidden; }
 .tabla th, .tabla td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--color-line); }
+.finanzas-salida {font-size:.85rem;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.finanzas-salida dd{margin:0;font-weight:600}.formulario-salida__fila{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 </style>
