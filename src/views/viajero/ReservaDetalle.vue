@@ -40,12 +40,14 @@ async function cargarTodo() {
     reserva.value = await reservasApi.obtener(props.id)
     try {
       participantes.value = await reservasApi.participantes.porReserva(props.id)
-    } catch {
+    } catch (e) {
+      error.value = e
       participantes.value = []
     }
     try {
       pagos.value = await pagosApi.listarPorReserva(props.id)
-    } catch {
+    } catch (e) {
+      error.value = e
       pagos.value = []
     }
     if (reserva.value.estado === 'rechazada') {
@@ -90,6 +92,7 @@ async function enviarComprobante() {
 }
 
 async function cancelarReserva() {
+  if (!window.confirm('¿Cancelar esta reserva? Pueden aplicarse penalizaciones según las condiciones vigentes.')) return
   accionando.value = true
   error.value = null
   try {
@@ -192,7 +195,7 @@ async function cancelarReserva() {
             Cancelar reserva
           </button>
           <p class="acciones__nota">
-            Puedes cancelar hasta 7 días antes de la salida. Una reserva rechazada se puede cancelar sin penalización.
+            La cancelación está sujeta al plazo y las condiciones vigentes del servidor.
           </p>
         </aside>
       </div>
