@@ -16,13 +16,13 @@ function salir() {
   <div class="app-shell" :data-role="route.meta.requiereRol ? auth.rol : 'publico'">
     <header class="site-header">
       <div class="container site-header__inner">
-        <RouterLink to="/" class="marca">
+        <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
           <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#087F5B"/><circle cx="27" cy="10" r="4" fill="#FFB703"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#F26440" stroke-width="2"/></svg>
           ConectaComunidad
         </RouterLink>
 
         <nav class="nav-principal" aria-label="Navegación principal">
-          <RouterLink to="/" class="nav-link">Paquetes</RouterLink>
+          <RouterLink v-if="!auth.esEmpresa&&!auth.esSuperadmin" to="/" class="nav-link">Explorar destinos</RouterLink>
           <RouterLink to="/soporte" class="nav-link">Soporte</RouterLink>
 
           <template v-if="auth.autenticado">
@@ -46,7 +46,7 @@ function salir() {
           <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : 'Área del viajero' }}</strong>
           <nav aria-label="Menú del panel">
             <template v-if="auth.esEmpresa"><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
-            <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/liquidaciones">Liquidaciones</RouterLink><RouterLink to="/admin/catalogos">Catálogos</RouterLink><RouterLink to="/admin/soporte">Soporte</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
+            <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/liquidaciones">Pagos a empresas</RouterLink><RouterLink to="/admin/catalogos">Ubicaciones y actividades</RouterLink><RouterLink to="/admin/soporte">Configurar ConectaComunidad</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
             <template v-else><RouterLink to="/">Explorar destinos</RouterLink><RouterLink to="/reservas">Mis viajes</RouterLink></template>
             <RouterLink to="/mi-cuenta">Mi perfil</RouterLink>
           </nav>
