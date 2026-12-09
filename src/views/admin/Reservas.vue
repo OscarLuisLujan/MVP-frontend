@@ -3,6 +3,11 @@ import { ref, reactive, onMounted, watch } from 'vue'
 import * as reservasApi from '../../api/reservas'
 import { ESTADOS_RESERVA } from '../../api/reservas'
 import AlertaError from '../../components/AlertaError.vue'
+import * as pagosApi from '../../api/pagos'
+import {urlArchivo} from '../../api/http'
+const detalle=ref(null), pagos=ref([]), motivoPago=ref(''), ocupado=ref(false)
+async function abrir(id){ocupado.value=true;error.value=null;try{detalle.value=await reservasApi.obtener(id);pagos.value=await pagosApi.listarPorReserva(id)}catch(e){error.value=e}finally{ocupado.value=false}}
+async function revisar(p, aprobado){if(!aprobado&&!motivoPago.value.trim()){error.value={mensaje:'Escribe el motivo del rechazo.'};return}if(!window.confirm(aprobado?'¿Confirmar este pago?':'¿Rechazar este comprobante?'))return;ocupado.value=true;try{await pagosApi.verificar(p.id_pago,aprobado,motivoPago.value);motivoPago.value='';await abrir(detalle.value.id_reserva);await cargar()}catch(e){error.value=e}finally{ocupado.value=false}}
 import Paginador from '../../components/Paginador.vue'
 
 const reservas = ref([])
@@ -33,12 +38,14 @@ watch(() => filtros.estado, () => { filtros.page = 1; cargar() })
 watch(() => filtros.page, cargar)
 
 async function cambiarEstado(id, estado) {
+  if (!window.confirm('¿Confirmar el cambio de estado de la reserva?')) return
   error.value = null
   mensaje.value = null
   try {
     await reservasApi.cambiarEstadoAdmin(id, estado, motivos.value[id])
     mensaje.value = 'Estado actualizado.'
-    cargar()
+    await cargar()
+    if(detalle.value) await abrir(id)
   } catch (e) {
     error.value = e
   }
@@ -66,7 +73,7 @@ async function cambiarEstado(id, estado) {
           <td>{{ r.cantidad_personas }}</td>
           <td>Bs {{ r.precio_total }}</td>
           <td><span class="badge" :class="ESTADOS_RESERVA[r.estado]?.clase">{{ ESTADOS_RESERVA[r.estado]?.etiqueta || r.estado }}</span></td>
-          <td class="tabla__acciones">
+          <td class="tabla__acciones"><button class="btn btn-primary" @click="abrir(r.id_reserva)">Ver reserva</button>
             <template v-if="!['cancelada', 'anulada'].includes(r.estado)">
               <input v-model="motivos[r.id_reserva]" placeholder="Motivo (opcional)" />
               <button class="btn btn-quiet" @click="cambiarEstado(r.id_reserva, 'anulada')">Anular</button>
@@ -76,6 +83,16 @@ async function cambiarEstado(id, estado) {
       </tbody>
     </table>
 
+    <section v-if="detalle" class="card" style="padding:24px;margin:24px 0">
+      <h2>Detalle de reserva {{detalle.codigo_reserva}}</h2>
+      <p>Paquete: {{detalle.paquete?.nombre}} · Empresa: {{detalle.paquete?.empresa_nombre}}</p>
+      <p>Salida: {{detalle.salida?.fecha_salida}} · Contacto: {{detalle.nombre_contacto}} · Teléfono: {{detalle.telefono_contacto || 'No indicado'}}</p>
+      <p>Personas: {{detalle.cantidad_personas}} · Total: Bs {{detalle.precio_total}} · Estado: {{ESTADOS_RESERVA[detalle.estado]?.etiqueta}}</p>
+      <h3>Participantes</h3><div v-for="p in detalle.participantes" :key="p.id_participante"><strong>{{p.nombres}} {{p.apellidos}}</strong><p>Documento: {{p.documento_identidad||'No indicado'}} · Teléfono: {{p.telefono||'No indicado'}} · Correo: {{p.correo||'No indicado'}}</p></div>
+      <h3>Comprobantes y pagos</h3><p v-if="!pagos.length">Sin pagos registrados.</p>
+      <article v-for="p in pagos" :key="p.id_pago" class="card" style="padding:16px;margin:12px 0"><p>Tipo: {{p.tipo_pago}} · Importe: Bs {{p.monto}} · Estado: {{p.estado}}</p><a v-if="p.comprobante" :href="urlArchivo(p.comprobante)" target="_blank" rel="noopener noreferrer">Abrir comprobante</a><template v-if="p.estado==='pendiente' && detalle.estado==='pendiente_revision'"><label>Motivo del rechazo<input v-model="motivoPago" maxlength="500"/></label><button class="btn btn-primary" :disabled="ocupado" @click="revisar(p,true)">Aprobar pago</button><button class="btn btn-ghost" :disabled="ocupado" @click="revisar(p,false)">Rechazar pago</button></template></article>
+      <button class="btn btn-primary" @click="detalle=null">Finalizar y volver a reservas</button>
+    </section>
     <Paginador :page="filtros.page" :limit="filtros.limit" :total="total" @cambiar="(p) => (filtros.page = p)" />
   </div>
 </template>
