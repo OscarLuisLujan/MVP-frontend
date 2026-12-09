@@ -19,10 +19,13 @@ const mensajeAccion = ref(null)
 
 const archivo = reactive({ comprobante: null })
 
+const porcentajeConfigurado = Number(import.meta.env.VITE_ANTICIPO_PORCENTAJE || '')
+const montoAnticipo = ref('')
 const anticipoEsperado = computed(() => {
-  if (!reserva.value) return null
-  return (Number(reserva.value.precio_total) / 2).toFixed(2)
+  if (!reserva.value || !Number.isFinite(porcentajeConfigurado) || porcentajeConfigurado <= 0 || porcentajeConfigurado > 1) return null
+  return (Number(reserva.value.precio_total) * porcentajeConfigurado).toFixed(2)
 })
+const montoValido = computed(()=>Number.isFinite(Number(montoAnticipo.value)) && Number(montoAnticipo.value)>0 && Number(montoAnticipo.value)<=Number(reserva.value?.precio_total))
 
 const puedeSubirComprobante = computed(() =>
   reserva.value && ['pendiente_pago', 'rechazada'].includes(reserva.value.estado)
@@ -39,6 +42,7 @@ async function cargarTodo() {
   error.value = null
   try {
     reserva.value = await reservasApi.obtener(props.id)
+    if (!montoAnticipo.value && anticipoEsperado.value) montoAnticipo.value = anticipoEsperado.value
     try {
       participantes.value = await reservasApi.participantes.porReserva(props.id)
     } catch (e) {
@@ -83,14 +87,14 @@ function seleccionarArchivo(evento) {
 }
 
 async function enviarComprobante() {
-  if (!archivo.comprobante) return
+  if (!archivo.comprobante || !montoValido.value) return
   accionando.value = true
   error.value = null
   mensajeAccion.value = null
   try {
     await pagosApi.registrarAnticipo({
       id_reserva: reserva.value.id_reserva,
-      monto: anticipoEsperado.value,
+      monto: Number(montoAnticipo.value).toFixed(2),
       comprobante: archivo.comprobante,
     })
     mensajeAccion.value = 'Comprobante enviado. Quedará en revisión administrativa.'
@@ -183,14 +187,16 @@ async function cancelarReserva() {
           <section v-if="puedeSubirComprobante" class="card seccion">
             <h2>Anticipo</h2>
             <p>
-              Sube el comprobante del anticipo (50% del total): <strong>Bs {{ anticipoEsperado }}</strong>.
-              El backend verifica el importe exacto antes de aceptarlo.
+              Adjunta el comprobante del anticipo. El servidor valida el importe según su configuración vigente.
             </p>
+            <p v-if="anticipoEsperado">Importe orientativo según la configuración del portal: <strong>Bs {{anticipoEsperado}}</strong> ({{porcentajeConfigurado*100}} %).</p>
+            <p v-else>Consulta el importe vigente con soporte antes de realizar el pago.</p>
+            <div class="field"><label for="monto-anticipo">Importe del comprobante (Bs)</label><input id="monto-anticipo" v-model="montoAnticipo" type="number" min="0.01" :max="Number(reserva.precio_total)" step="0.01" required/></div>
             <input type="file" accept="image/*,application/pdf" @change="seleccionarArchivo" />
             <button
               class="btn btn-primary"
               style="margin-top:14px;"
-              :disabled="!archivo.comprobante || accionando"
+              :disabled="!archivo.comprobante || !montoValido || accionando"
               @click="enviarComprobante"
             >
               {{ accionando ? 'Enviando…' : 'Enviar comprobante' }}
