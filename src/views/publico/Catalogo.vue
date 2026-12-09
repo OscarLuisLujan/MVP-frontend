@@ -58,8 +58,8 @@ watch(() => filtros.page, cargar)
 <template>
   <section class="hero">
     <div class="container hero__inner">
-      <p class="hero__ruta" aria-hidden="true">La Paz · Sorata · Copacabana · Coroico</p>
-      <h1>Turismo comunitario, directo de quien lo organiza.</h1>
+      
+      <h1>Descubre Bolivia con quienes la conocen.</h1>
       <p class="hero__texto">
         Reserva experiencias operadas por empresas bolivianas verificadas: caminatas, travesías
         y estadías guiadas por comunidades locales en todo el país.
@@ -108,7 +108,7 @@ watch(() => filtros.page, cargar)
       >
         <div class="tarjeta-paquete__imagen">
           <img v-if="p.imagen_portada" :src="urlArchivo(p.imagen_portada)" :alt="p.nombre" loading="lazy" />
-          <div v-else class="tarjeta-paquete__sin-imagen" aria-hidden="true"></div>
+          <div v-else class="tarjeta-paquete__sin-imagen">Sin fotografía disponible</div>
         </div>
         <div class="tarjeta-paquete__cuerpo">
           <span class="badge">{{ p.municipio_destino_nombre || p.departamento_destino_nombre }}</span>
@@ -128,11 +128,16 @@ watch(() => filtros.page, cargar)
 
 <style scoped>
 .hero {
-  background: var(--color-ink);
+  background: #075B46;
   color: #fff;
-  padding: 72px 0 56px;
+  padding: clamp(48px, 8vw, 104px) 0 64px;
+  border-bottom: 8px solid #FFB703;
 }
-.hero__inner { max-width: 760px; }
+.hero__inner { max-width: 1180px; }
+.hero h1 { max-width: 16ch; font-size: clamp(2.6rem, 6vw, 5rem); letter-spacing:-.035em; text-wrap:balance; }
+.hero__buscador { max-width: 850px; }
+.hero__buscador .btn { background:#FFB703; color:#163D35; }
+.hero__buscador .btn:hover { background:#FFCD4D; }
 .hero__ruta {
   font-family: var(--font-body);
   color: #C9A24A;
@@ -140,12 +145,12 @@ watch(() => filtros.page, cargar)
   margin: 0 0 14px;
 }
 .hero h1 { color: #fff; margin-bottom: 18px; }
-.hero__texto { color: #CBD3D9; font-size: 1.08rem; margin-bottom: 32px; }
+.hero__texto { color: #E3F3EB; font-size: 1.08rem; margin-bottom: 32px; }
 .hero__buscador {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  background: rgba(255,255,255,0.06);
+  background: #FFF8EC;
   padding: 10px;
   border-radius: var(--radius-m);
 }
@@ -171,7 +176,7 @@ watch(() => filtros.page, cargar)
 
 .grilla-paquetes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 22px;
 }
 .tarjeta-paquete {
@@ -185,11 +190,18 @@ watch(() => filtros.page, cargar)
 .tarjeta-paquete:hover { box-shadow: 0 2px 4px rgba(27,42,58,0.1), 0 10px 24px rgba(27,42,58,0.12); }
 .tarjeta-paquete__imagen { aspect-ratio: 4/3; background: var(--color-bg); }
 .tarjeta-paquete__imagen img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tarjeta-paquete__sin-imagen { width: 100%; height: 100%; background: linear-gradient(135deg, #D9D9C7, #EEF0E6); }
+.tarjeta-paquete__sin-imagen { width: 100%; height: 100%; background: #D9E9DC; }
 .tarjeta-paquete__cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
 .tarjeta-paquete__cuerpo h3 { font-size: 1.05rem; }
 .tarjeta-paquete__empresa { margin: 0; color: var(--color-ink-soft); font-size: 0.9rem; }
 .tarjeta-paquete__pie { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.88rem; }
 .tarjeta-paquete__precio { font-weight: 700; color: var(--color-carmin-deep); }
 .tarjeta-paquete__fecha { color: var(--color-ink-soft); }
+.tarjeta-paquete__sin-imagen {display:grid;place-items:center;color:#365C4C;font-size:.85rem;}
+.tarjeta-paquete__cuerpo {padding:20px;gap:10px;}
+.tarjeta-paquete__cuerpo .badge {align-self:flex-start;background:#E2F1E8;color:#075B46;border:0;}
+.tarjeta-paquete__cuerpo h3 {font-size:1.35rem;}
+.tarjeta-paquete__pie {border-top:1px solid var(--color-line);padding-top:14px;flex-wrap:wrap;gap:8px;}
+.tarjeta-paquete__precio {font-size:1.05rem;}
+@media(max-width:600px){.hero__buscador {flex-direction:column;} .hero__buscador input,.hero__buscador select {width:100%;} }
 </style>
