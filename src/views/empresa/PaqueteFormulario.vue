@@ -142,7 +142,13 @@ async function subirImagenes() {
   }
 }
 
+async function actualizarImagen(img, datos) {
+  error.value = null
+  try { await imagenesApi.editar(img.id_imagen, datos); imagenesPaquete.value = await imagenesApi.porPaquete(props.id) } catch (e) { error.value = e }
+}
+
 async function eliminarImagen(id) {
+  if (!window.confirm('¿Eliminar esta imagen?')) return
   error.value = null
   try {
     await imagenesApi.eliminar(id)
@@ -238,6 +244,9 @@ async function eliminarImagen(id) {
         <div v-for="img in imagenesPaquete" :key="img.id_imagen" class="imagenes-paquete__item">
           <img :src="urlArchivo(img.ruta_imagen)" :alt="img.descripcion || ''" />
           <span v-if="img.es_portada" class="badge ok">Portada</span>
+          <button v-else type="button" class="btn btn-ghost" @click="actualizarImagen(img, { es_portada: true })">Usar como portada</button>
+          <input v-model="img.descripcion" maxlength="255" placeholder="Descripción" aria-label="Descripción de imagen" />
+          <button type="button" class="btn btn-ghost" @click="actualizarImagen(img, { descripcion: img.descripcion || '' })">Guardar descripción</button>
           <button class="btn btn-quiet" @click="eliminarImagen(img.id_imagen)">Eliminar</button>
         </div>
       </div>
