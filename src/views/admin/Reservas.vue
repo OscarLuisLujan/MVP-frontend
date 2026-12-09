@@ -2,6 +2,8 @@
 import { ref, reactive, onMounted, watch } from 'vue'
 import * as reservasApi from '../../api/reservas'
 import { ESTADOS_RESERVA } from '../../api/reservas'
+import AvisoExito from '../../components/AvisoExito.vue'
+import {CModal,CModalHeader,CModalTitle,CModalBody,CModalFooter,CButton} from '@coreui/vue'
 import AlertaError from '../../components/AlertaError.vue'
 import * as pagosApi from '../../api/pagos'
 import {urlArchivo} from '../../api/http'
@@ -9,7 +11,7 @@ const comprobanteDevolucion=ref(null)
 async function devolver(){if(!confirm('¿Confirmas que realizaste la transferencia al QR del viajero?'))return;ocupado.value=true;try{await pagosApi.registrarReembolso({id_reserva:detalle.value.id_reserva,monto:detalle.value.monto_reembolso,comprobante:comprobanteDevolucion.value});await abrir(detalle.value.id_reserva);mensaje.value='Devolución registrada.'}catch(e){error.value=e}finally{ocupado.value=false}}
 const detalle=ref(null), pagos=ref([]), motivoPago=ref(''), ocupado=ref(false)
 async function abrir(id){comprobanteDevolucion.value=null;ocupado.value=true;error.value=null;try{detalle.value=await reservasApi.obtener(id);pagos.value=await pagosApi.listarPorReserva(id)}catch(e){error.value=e}finally{ocupado.value=false}}
-async function revisar(p, aprobado){if(!aprobado&&!motivoPago.value.trim()){error.value={mensaje:'Escribe el motivo del rechazo.'};return}if(!window.confirm(aprobado?'¿Confirmar este pago?':'¿Rechazar este comprobante?'))return;ocupado.value=true;try{await pagosApi.verificar(p.id_pago,aprobado,motivoPago.value);motivoPago.value='';await abrir(detalle.value.id_reserva);await cargar()}catch(e){error.value=e}finally{ocupado.value=false}}
+async function revisar(p, aprobado){if(!aprobado&&!motivoPago.value.trim()){error.value={mensaje:'Escribe el motivo del rechazo.'};return}if(!window.confirm(aprobado?'¿Confirmar este pago?':'¿Rechazar este comprobante?'))return;ocupado.value=true;try{await pagosApi.verificar(p.id_pago,aprobado,motivoPago.value);motivoPago.value='';mensaje.value=aprobado?'Pago aprobado.':'Pago rechazado.';await abrir(detalle.value.id_reserva);await cargar()}catch(e){error.value=e}finally{ocupado.value=false}}
 import Paginador from '../../components/Paginador.vue'
 
 const reservas = ref([])
@@ -58,13 +60,13 @@ async function cambiarEstado(id, estado) {
   <div class="container admin-reservas">
     <h1>Todas las reservas</h1>
 
-    <select v-model="filtros.estado" class="admin-reservas__filtro">
+    <label>Filtrar por estado de reserva <select v-model="filtros.estado" class="admin-reservas__filtro">
       <option value="">Todos los estados</option>
       <option v-for="(v, k) in ESTADOS_RESERVA" :key="k" :value="k">{{ v.etiqueta }}</option>
-    </select>
+    </select></label>
 
     <AlertaError :error="error" />
-    <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
+    <AvisoExito :mensaje="mensaje||''"/>
     <p v-if="cargando">Cargando…</p>
 
     <table v-else class="tabla">
@@ -77,7 +79,7 @@ async function cambiarEstado(id, estado) {
           <td><span class="badge" :class="ESTADOS_RESERVA[r.estado]?.clase">{{ ESTADOS_RESERVA[r.estado]?.etiqueta || r.estado }}</span></td>
           <td class="tabla__acciones"><button class="btn btn-primary" @click="abrir(r.id_reserva)">Ver reserva</button>
             <button v-if="r.estado==='anulada'" class="btn btn-primary" @click="cambiarEstado(r.id_reserva,'pendiente_pago')">Restaurar reserva</button><template v-if="!['cancelada', 'anulada'].includes(r.estado)">
-              <input v-model="motivos[r.id_reserva]" placeholder="Motivo (opcional)" />
+              <label>Motivo de anulación (opcional)<input v-model="motivos[r.id_reserva]" /></label>
               <button class="btn btn-quiet" @click="cambiarEstado(r.id_reserva, 'anulada')">Anular</button>
             </template>
           </td>
@@ -85,7 +87,7 @@ async function cambiarEstado(id, estado) {
       </tbody>
     </table>
 
-    <section v-if="detalle" class="card" style="padding:24px;margin:24px 0">
+    <CModal :visible="!!detalle" size="xl" :backdrop="'static'" @close="detalle=null"><CModalHeader><CModalTitle>Revisar reserva</CModalTitle></CModalHeader><CModalBody v-if="detalle">
       <h2>Detalle de reserva {{detalle.codigo_reserva}}</h2>
       <p>Paquete: {{detalle.paquete?.nombre}} · Empresa: {{detalle.paquete?.empresa_nombre}}</p>
       <p>Salida: {{detalle.salida?.fecha_salida}} · Contacto: {{detalle.nombre_contacto}} · Teléfono: {{detalle.telefono_contacto || 'No indicado'}}</p>
@@ -93,8 +95,7 @@ async function cambiarEstado(id, estado) {
       <h3>Participantes</h3><div v-for="p in detalle.participantes" :key="p.id_participante"><strong>{{p.nombres}} {{p.apellidos}}</strong><p>Documento: {{p.documento_identidad||'No indicado'}} · Teléfono: {{p.telefono||'No indicado'}} · Correo: {{p.correo||'No indicado'}}</p></div>
       <h3>Comprobantes y pagos</h3><p v-if="!pagos.length">Sin pagos registrados.</p>
       <article v-for="p in pagos" :key="p.id_pago" class="card" style="padding:16px;margin:12px 0"><p>Tipo: {{p.tipo_pago}} · Importe: Bs {{p.monto}} · Estado: {{p.estado}}</p><img v-if="p.comprobante && /\.(png|jpe?g|webp)$/i.test(p.comprobante)" :src="urlArchivo(p.comprobante)" alt="Comprobante de pago" style="max-width:320px;display:block"/><a v-if="p.comprobante" :href="urlArchivo(p.comprobante)" target="_blank" rel="noopener noreferrer">Abrir comprobante</a><template v-if="p.estado==='pendiente' && detalle.estado==='pendiente_revision'"><label>Motivo del rechazo<input v-model="motivoPago" maxlength="500"/></label><button class="btn btn-primary" :disabled="ocupado" @click="revisar(p,true)">Aprobar pago</button><button class="btn btn-ghost" :disabled="ocupado" @click="revisar(p,false)">Rechazar pago</button></template></article>
-      <section v-if="detalle.estado==='cancelada' && detalle.monto_reembolso>0"><h3>Devolución de reserva</h3><p>Importe calculado: Bs {{detalle.monto_reembolso}}</p><p v-if="pagos.some(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado')">Ya devuelta.</p><template v-else-if="detalle.qr_reembolso"><img :src="urlArchivo(detalle.qr_reembolso)" alt="QR bancario del viajero" style="max-width:240px"/><label>Comprobante de transferencia<input type="file" accept="image/png,image/jpeg,application/pdf" @change="comprobanteDevolucion=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="ocupado||!comprobanteDevolucion" @click="devolver">Registrar devolución</button></template><p v-else>Esperando QR del viajero.</p></section><button class="btn btn-primary" @click="detalle=null">Finalizar y volver a reservas</button>
-    </section>
+      <section v-if="detalle.estado==='cancelada' && detalle.monto_reembolso>0"><h3>Devolución de reserva</h3><p>Importe calculado: Bs {{detalle.monto_reembolso}}</p><p v-if="pagos.some(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado')">Ya devuelta.</p><template v-else-if="detalle.qr_reembolso"><img :src="urlArchivo(detalle.qr_reembolso)" alt="QR bancario del viajero" style="max-width:240px"/><label>Comprobante de transferencia<input type="file" accept="image/png,image/jpeg,application/pdf" @change="comprobanteDevolucion=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="ocupado||!comprobanteDevolucion" @click="devolver">Registrar devolución</button></template><p v-else>Esperando QR del viajero.</p></section></CModalBody><CModalFooter><CButton color="primary" @click="detalle=null">Finalizar y volver a reservas</CButton></CModalFooter></CModal>
     <Paginador :page="filtros.page" :limit="filtros.limit" :total="total" @cambiar="(p) => (filtros.page = p)" />
   </div>
 </template>
