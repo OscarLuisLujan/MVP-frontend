@@ -1,0 +1,317 @@
+/* ConectaComunidad · Turismo vivo + temas. Se carga después de tokens.css. */
+:root { color-scheme: light; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cui-body-bg: #081b2d;
+  --cui-body-color: #eff7ff;
+  --cui-border-color: #34566a;
+  --cui-tertiary-bg: #18354a;
+}
+html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
+
+/* Paleta luminosa: cielo eléctrico + lago + coral, con texto de alto contraste. */
+.app-shell:is([data-role="publico"],[data-role="viajero"]):not([data-theme="dark"]) {
+  --color-bg:#f0faff;
+  --color-surface:#fff;
+  --color-ink:#102b41;
+  --color-ink-soft:#375469;
+  --color-line:#c9e1ec;
+  --color-carmin:#af2d25;
+  --color-carmin-deep:#841f1d;
+  --color-titicaca:#086594;
+  --color-sol:#ffd36a;
+  --role-tint:#d9f1ff;
+  --role-nav:#075a91;
+  background:var(--color-bg);
+}
+
+/* Tema oscuro: superficies diferenciadas, sin invertir las fotografías. */
+.app-shell[data-theme="dark"] {
+  --color-bg:#081b2d;
+  --color-surface:#102e45;
+  --color-ink:#f3f9ff;
+  --color-ink-soft:#c2d7e6;
+  --color-line:#35566c;
+  --color-carmin:#ff876c;
+  --color-carmin-deep:#ffad93;
+  --color-titicaca:#78cbf8;
+  --role-tint:#193d56;
+  --role-nav:#09283f;
+  --ui-field:#15374f;
+  color:var(--color-ink);
+  background:var(--color-bg);
+}
+.app-shell[data-theme="dark"][data-role="empresa"] {
+  --color-carmin:#62d7e8 !important;
+  --color-carmin-deep:#92edfa !important;
+  --color-bg:#071e2b;
+  --role-tint:#163d4b;
+  --role-nav:#0c495c;
+}
+.app-shell[data-theme="dark"][data-role="superadmin"] {
+  --color-carmin:#b9a4ff !important;
+  --color-carmin-deep:#d4c8ff !important;
+  --color-bg:#101529;
+  --role-tint:#292c50;
+  --role-nav:#29244e;
+}
+.app-shell[data-theme="dark"] h1,
+.app-shell[data-theme="dark"] h2,
+.app-shell[data-theme="dark"] h3,
+.app-shell[data-theme="dark"] .marca,
+.app-shell[data-theme="dark"] .viaje {color:var(--color-ink)}
+.app-shell[data-theme="dark"] p,
+.app-shell[data-theme="dark"] .field label,
+.app-shell[data-theme="dark"] label {color:var(--color-ink-soft)}
+.app-shell[data-theme="dark"] a {color:var(--color-carmin-deep)}
+.app-shell[data-theme="dark"] .card,
+.app-shell[data-theme="dark"] .tabla,
+.app-shell[data-theme="dark"] .vacio,
+.app-shell[data-theme="dark"] .alert,
+.app-shell[data-theme="dark"] .fila-dinamica {
+  background:var(--color-surface);
+  color:var(--color-ink);
+  border-color:var(--color-line);
+}
+.app-shell[data-theme="dark"] .tabla th {background:var(--role-tint);color:var(--color-ink)}
+.app-shell[data-theme="dark"] .tabla td {background:var(--color-surface);color:var(--color-ink);border-color:var(--color-line)}
+.app-shell[data-theme="dark"] .tabla tbody tr:hover td {background:var(--role-tint)}
+.app-shell[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea),
+.app-shell[data-theme="dark"] form :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background:var(--ui-field) !important;
+  color:var(--color-ink) !important;
+  border-color:var(--color-line) !important;
+  caret-color:#ffd277;
+}
+.app-shell[data-theme="dark"] :is(input,textarea)::placeholder {color:#c0d4e2;opacity:1}
+.app-shell[data-theme="dark"] :is(input,select,textarea):focus {border-color:#86d9ff !important;outline:2px solid #86d9ff !important}
+.app-shell[data-theme="dark"] .btn-primary,
+.app-shell[data-theme="dark"] .btn-nav {background:var(--color-carmin) !important;border-color:var(--color-carmin) !important;color:#0a1d2e !important}
+.app-shell[data-theme="dark"] .btn-primary:hover:not(:disabled),
+.app-shell[data-theme="dark"] .btn-nav:hover:not(:disabled) {background:var(--color-carmin-deep) !important;border-color:var(--color-carmin-deep) !important}
+.app-shell[data-theme="dark"] .btn-ghost,
+.app-shell[data-theme="dark"] .btn-quiet {background:transparent;color:var(--color-ink);border-color:var(--color-line)}
+.app-shell[data-theme="dark"] .site-header {
+  background:#0c263a !important;
+  border-color:#2c4d62 !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.16) !important;
+}
+.app-shell[data-theme="dark"] .site-header :is(.marca,.nav-link,.btn-quiet){color:#f0f8ff}
+.app-shell[data-theme="dark"] .site-header .nav-link:hover {background:#1c4056 !important;color:#fff !important}
+.app-shell[data-theme="dark"] .site-header .nav-link.router-link-exact-active {background:#254b61 !important;color:#fff !important}
+.app-shell[data-theme="dark"] .site-footer {background:#061421 !important;color:#eaf7ff;border-color:#193a51}
+.app-shell[data-theme="dark"] .site-footer a {color:#b5e7ff}
+.app-shell[data-theme="dark"] .site-footer p {color:#c5dce9}
+.app-shell[data-theme="dark"] .workspace-nav {background:var(--role-nav);border-color:var(--color-line)}
+.app-shell[data-theme="dark"] .workspace-nav a.router-link-exact-active {background:#e3f7ff;color:#102b41}
+.app-shell[data-theme="dark"][data-role="empresa"] .workspace-nav a.router-link-exact-active {color:#0d4250}
+.app-shell[data-theme="dark"][data-role="superadmin"] .workspace-nav a.router-link-exact-active {color:#2b2852}
+.app-shell[data-theme="dark"] .badge {border-color:var(--color-line)}
+.app-shell[data-theme="dark"] .badge.ok {background:#124b47;color:#b4fbe4}
+.app-shell[data-theme="dark"] .badge.warn {background:#584318;color:#ffe6a1}
+.app-shell[data-theme="dark"] .badge.danger {background:#5b2435;color:#ffd7df}
+.app-shell[data-theme="dark"] .alert.danger {background:#512536;color:#ffced7}
+.app-shell[data-theme="dark"] .alert.ok {background:#143e3b;color:#abf9d6}
+.app-shell[data-theme="dark"] ::selection {background:#ffd36a;color:#122e42}
+.app-shell[data-theme="dark"] * {scrollbar-color:#446b7f #122a3c}
+.app-shell[data-theme="dark"] .modal-content,
+.app-shell[data-theme="dark"] .dropdown-menu {background:var(--color-surface);color:var(--color-ink);border-color:var(--color-line)}
+
+/* Interruptor sol/luna: SVGs originales de CoreUI Icons Free, CC BY 4.0. */
+.tema-switch {
+  --tema-control:#edf4f8;
+  appearance:none;
+  border:1px solid #cbdae5;
+  background:var(--tema-control);
+  color:#31536b;
+  border-radius:100px;
+  min-width:81px;
+  height:43px;
+  padding:5px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
+  margin-left:3px;
+  isolation:isolate;
+  transition:background-color .25s ease,border-color .25s ease;
+}
+.tema-switch::before {
+  content:"";position:absolute;top:4px;left:4px;width:33px;height:33px;
+  border-radius:50%;background:#075a91;box-shadow:0 3px 9px rgba(5,40,66,.18);
+  transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .25s ease;
+  z-index:-1;
+}
+.tema-switch__sol,.tema-switch__luna {
+  display:block;width:20px;height:20px;flex-shrink:0;position:relative;
+  background-color:currentColor;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:contain;mask-size:contain;
+  -webkit-mask-position:center;mask-position:center;
+  transition:color .25s ease,transform .35s cubic-bezier(.16,1,.3,1);
+}
+.tema-switch__sol {
+  -webkit-mask-image:url('/icons/coreui-sun.svg');mask-image:url('/icons/coreui-sun.svg');
+  color:white;
+}
+.tema-switch__luna {
+  -webkit-mask-image:url('/icons/coreui-moon.svg');mask-image:url('/icons/coreui-moon.svg');
+}
+.app-shell[data-theme="dark"] .tema-switch {--tema-control:#193b52;border-color:#527083;color:#adcee0}
+.app-shell[data-theme="dark"] .tema-switch::before {background:#ffbe55;transform:translateX(38px)}
+.app-shell[data-theme="dark"] .tema-switch__sol{color:#adcee0}
+.app-shell[data-theme="dark"] .tema-switch__luna{color:#13283c}
+.tema-switch:focus-visible {outline:3px solid #ffd36a;outline-offset:4px}
+.tema-switch:hover :is(.tema-switch__sol,.tema-switch__luna){transform:rotate(-12deg)}
+@media(max-width:800px){
+ .tema-switch{width:44px;min-width:44px;height:44px;margin-left:0;border-radius:12px;justify-content:center}
+ .tema-switch::before{display:none}
+ .tema-switch__sol{display:none}
+ .tema-switch__luna{color:#075a91}
+ .app-shell[data-theme="dark"] .tema-switch__sol{display:block;color:#ffce67}
+ .app-shell[data-theme="dark"] .tema-switch__luna{display:none}
+ .app-shell[data-theme="dark"] .menu-toggle {background:#183b50;color:#eaf8ff;border-color:#527083}
+ .app-shell[data-theme="dark"] .nav-principal--abierta{background:#112e42;border-color:#385c72;box-shadow:0 16px 30px #001321a8}
+}
+@media(max-width:400px){
+ .app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{gap:8px;padding-inline:12px}
+ .app-shell:is([data-role="publico"],[data-role="viajero"]) .marca{font-size:.92rem;gap:6px}
+ .app-shell:is([data-role="publico"],[data-role="viajero"]) .marca svg{width:30px;height:30px}
+ .tema-switch{width:40px;min-width:40px;height:40px}
+}
+
+/* El espectáculo visual sucede en la portada y las tarjetas; no en los formularios. */
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viajes{
+  background:var(--color-bg);
+  color:var(--color-ink);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap{
+  background:linear-gradient(115deg,#bceeff 0%,#65c4f5 52%,#ffda82 100%);
+  background-size:190% 190%;
+  overflow:hidden;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::before {
+  background:radial-gradient(circle,#ffdc75 0%,rgba(255,213,108,.65) 29%,transparent 70%);
+  opacity:.8;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::after {
+  background:radial-gradient(circle,rgba(0,116,191,.25),transparent 70%);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion h1 {color:#102f48}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion em {color:#a32920}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion p {color:#173b54}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .enlace {color:#7d1c1b}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .detalle-linea {background:#ed4a36;height:6px;width:88px}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .portada{
+  box-shadow:0 26px 58px rgba(9,66,104,.24);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .portada::after {
+  content:"";position:absolute;top:0;bottom:0;left:0;width:34%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.33),transparent);
+  transform:translateX(-340%) skewX(-20deg);
+  pointer-events:none;z-index:1;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .busqueda {
+  background:var(--color-surface);
+  border-color:var(--color-line);
+  box-shadow:0 19px 45px rgba(5,65,100,.16);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .busqueda label {color:var(--color-ink)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .busqueda input,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .busqueda select {
+  background:var(--color-surface)!important;color:var(--color-ink)!important;
+  border-color:var(--color-line)!important;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button {background:var(--color-surface);color:var(--color-ink);border-color:var(--color-line)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button:hover {background:var(--role-tint);border-color:#0f78ae}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {background:#07679d;color:white;border-color:#07679d}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .resultados h2,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje h3 {color:var(--color-ink)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .resultados p,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje p,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .pie small {color:var(--color-ink-soft)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje .ubicacion {color:#a22d24}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .foto {position:relative;isolation:isolate;background:#cceaf7}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .foto::after {
+ content:"";position:absolute;inset:0;border:2px solid rgba(255,255,255,.0);border-radius:inherit;pointer-events:none;
+ transition:border-color .25s ease,background-color .25s ease;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .foto::after {border-color:rgba(255,255,255,.62);background-color:rgba(255,255,255,.06)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .flecha {background:#07679d;border-color:#07679d;color:#fff}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .pie {border-color:var(--color-line)}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .esqueleto {color:var(--color-ink-soft)}
+
+/* Tema oscuro del catálogo: mantiene la fuerza del azul sin degradar la lectura. */
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap {
+  background:linear-gradient(115deg,#0b314f 0%,#145b86 49%,#275774 76%,#745338 100%);
+  background-size:190% 190%;
+}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::before {opacity:.18}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::after {opacity:.32}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) :is(.introduccion h1,.introduccion p) {color:#f0f9ff}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .introduccion em {color:#ffc27d}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .enlace {color:#ffd69c}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .detalle-linea {background:#ff9274}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada figcaption {background:#10334a}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada figcaption a {color:#f1faff}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada-texto {background:linear-gradient(120deg,#0e4f76,#6c4c48);color:#fff}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda {background:#102e45}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda input,
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda select {background:#15374f!important}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button {background:#12344b}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button:hover {background:#22536e;border-color:#76c4eb}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {background:#ffb765;color:#132b40;border-color:#ffb765}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .viaje .ubicacion {color:#ffbd99}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .foto {background:#1b4964}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .flecha {background:#ffb765;border-color:#ffb765;color:#142a3b}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .sin-foto {color:#c8e4f2}
+
+/* Motion: entrada del paisaje, rayo fotográfico y tarjetas en secuencia. */
+@media(prefers-reduced-motion:no-preference) {
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap.hero-activo {
+    animation:cielo-vivo 13s ease-in-out infinite alternate;
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion h1 {
+    animation:titulo-vivo .85s cubic-bezier(.16,1,.3,1) both;
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion p {
+    animation:texto-vivo .7s .2s cubic-bezier(.16,1,.3,1) both;
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .portada,
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .portada-texto {
+    animation:paisaje-vivo 1s cubic-bezier(.16,1,.3,1) both;
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .portada::after {
+    animation:rayo-foto 1.15s .25s ease-out 1 both;
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje {
+    animation:tarjeta-viva .55s cubic-bezier(.16,1,.3,1) both;
+    animation-delay:var(--demora,0ms);
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje .foto img {
+    transition:transform .65s cubic-bezier(.16,1,.3,1);
+  }
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .foto img {transform:scale(1.09)}
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .flecha {transform:translateX(4px) rotate(-15deg)}
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-primary:hover:not(:disabled) {transform:translateY(-2px)}
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-primary:active:not(:disabled) {transform:translateY(0) scale(.97)}
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {animation:chip-activo .24s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes cielo-vivo {from{background-position:8% 38%}to{background-position:82% 61%}}
+@keyframes titulo-vivo {from{opacity:.66;transform:translateY(20px);clip-path:inset(0 0 30% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
+@keyframes texto-vivo {from{opacity:.7;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes paisaje-vivo {from{opacity:.72;transform:scale(.97);clip-path:inset(0 11% 0 0 round 16px)}to{opacity:1;transform:scale(1);clip-path:inset(0 round 16px)}}
+@keyframes rayo-foto {from{transform:translateX(-340%) skewX(-20deg)}to{transform:translateX(540%) skewX(-20deg)}}
+@keyframes tarjeta-viva {from{opacity:.55;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+@keyframes chip-activo {from{transform:scale(.96)}to{transform:scale(1)}}
+
+/* Accesibilidad: sin desplazamientos ni loops para quien reduce movimiento. */
+@media(prefers-reduced-motion:reduce) {
+ .tema-switch::before,.tema-switch__sol,.tema-switch__luna {transition:none!important}
+ .app-shell :is(.apertura-wrap,.portada,.portada::after,.viaje,.introduccion h1,.introduccion p) {
+   animation:none!important;
+ }
+}
