@@ -199,24 +199,28 @@ async function eliminarImagen(id) {
       <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
       <h2>Itinerario</h2>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
-        <select v-model="a.id_actividad" required>
+        <select v-model="a.id_actividad">
+          <option value="">Crear nuevo</option>
           <option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.id_actividad">{{ opt.nombre }}</option>
         </select>
-        <input v-model="a.descripcion" placeholder="Descripción en este paquete" />
-        <input v-model.number="a.orden" type="number" min="1" style="width:80px" placeholder="Orden" />
+        <input v-if="!a.id_actividad" v-model="a.nombre" placeholder="Nombre nuevo" required minlength="2" maxlength="150" />
+        <input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" />
+        <input v-model.number="a.orden" type="number" min="1" max="100" style="width:80px" placeholder="Orden" />
         <button type="button" class="btn btn-quiet" @click="quitarActividad(i)">Quitar</button>
       </div>
       <button type="button" class="btn btn-ghost" @click="agregarActividad">+ Añadir actividad</button>
 
       <h2>Servicios</h2>
       <div v-for="(s, i) in form.servicios" :key="i" class="fila-dinamica">
-        <select v-model="s.id_servicio" required>
+        <select v-model="s.id_servicio">
+          <option value="">Crear nuevo</option>
           <option v-for="opt in catalogoServicios" :key="opt.id_servicio" :value="opt.id_servicio">{{ opt.nombre }}</option>
         </select>
+        <input v-if="!s.id_servicio" v-model="s.nombre" placeholder="Nombre nuevo" required minlength="2" maxlength="150" />
         <label class="fila-dinamica__check">
           <input type="checkbox" v-model="s.incluido" /> Incluido
         </label>
-        <input v-model="s.detalle" placeholder="Detalle" />
+        <input v-model="s.detalle" maxlength="500" placeholder="Detalle" />
         <button type="button" class="btn btn-quiet" @click="quitarServicio(i)">Quitar</button>
       </div>
       <button type="button" class="btn btn-ghost" @click="agregarServicio">+ Añadir servicio</button>
