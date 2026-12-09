@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import * as paquetesApi from '../../api/paquetes'
 import { ubicaciones, actividades as actividadesApi, servicios as serviciosApi, imagenes as imagenesApi } from '../../api/catalogos'
 import { urlArchivo } from '../../api/http'
+import AvisoExito from '../../components/AvisoExito.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], default: null } })
@@ -145,7 +146,7 @@ async function subirImagenes() {
 
 async function actualizarImagen(img, datos) {
   error.value = null
-  try { await imagenesApi.editar(img.id_imagen, datos); imagenesPaquete.value = await imagenesApi.porPaquete(props.id) } catch (e) { error.value = e }
+  try { await imagenesApi.editar(img.id_imagen, datos); imagenesPaquete.value = await imagenesApi.porPaquete(props.id); mensaje.value='Imagen actualizada.' } catch (e) { error.value = e }
 }
 
 async function eliminarImagen(id) {
@@ -165,7 +166,7 @@ async function eliminarImagen(id) {
     <h1>{{ esEdicion ? 'Editar paquete' : 'Crear paquete' }}</h1>
 
     <AlertaError :error="error" />
-    <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
+    <AvisoExito :mensaje="mensaje||''"/>
     <p v-if="cargando">Cargando…</p>
 
     <form v-else class="card formulario" @submit.prevent="guardar">
