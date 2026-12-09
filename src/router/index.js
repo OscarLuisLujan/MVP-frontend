@@ -32,6 +32,7 @@ const routes = [
     path: '/empresa',
     meta: { requiereRol: ['empresa', 'superadmin'] },
     children: [
+      { path: '', name: 'empresa-resumen', component: () => import('../views/empresa/Resumen.vue'), meta: { requiereRol: ['empresa'] } },
       { path: 'paquetes', name: 'empresa-paquetes', component: () => import('../views/empresa/Paquetes.vue') },
       { path: 'paquetes/nuevo', name: 'empresa-paquete-nuevo', component: () => import('../views/empresa/PaqueteFormulario.vue') },
       { path: 'paquetes/:id', name: 'empresa-paquete-editar', component: () => import('../views/empresa/PaqueteFormulario.vue'), props: true },
