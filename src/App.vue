@@ -1,4 +1,6 @@
 <script setup>
+import { idioma, cambiarIdioma, t as traducir } from './i18n/index.js'
+const t = s => traducir(s, auth.esEmpresa || auth.esSuperadmin ? 'es' : idioma.value)
 import {ref,onMounted,watch,computed} from 'vue'
 import {soporte} from './api/catalogos'
 import {urlArchivo} from './api/http'
@@ -67,21 +69,22 @@ function salir() {
 
         <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
         <nav id="navegacion-global" class="nav-principal" :class="{'nav-principal--abierta':menuAbierto}" aria-label="Navegación principal">
-          <RouterLink v-if="!auth.esEmpresa&&!auth.esSuperadmin" to="/" class="nav-link">Explorar destinos</RouterLink>
-          <RouterLink to="/soporte" class="nav-link">Soporte</RouterLink>
+          <RouterLink v-if="!auth.esEmpresa&&!auth.esSuperadmin" to="/" class="nav-link">{{ t("Explorar destinos") }}</RouterLink>
+          <RouterLink to="/soporte" class="nav-link">{{ t("Soporte") }}</RouterLink>
 
           <template v-if="auth.autenticado">
-            <RouterLink v-if="auth.esViajero" to="/reservas" class="nav-link">Mis reservas</RouterLink>
+            <RouterLink v-if="auth.esViajero" to="/reservas" class="nav-link">{{ t("Mis reservas") }}</RouterLink>
             <RouterLink v-if="auth.esEmpresa" to="/empresa/paquetes" class="nav-link">Mi empresa</RouterLink>
             <RouterLink v-if="auth.esSuperadmin" to="/admin" class="nav-link">Administración</RouterLink>
             <RouterLink to="/mi-cuenta" class="nav-link nav-link--cuenta">{{ auth.usuario.nombres }}</RouterLink>
-            <button class="btn btn-quiet" @click="salir">Salir</button>
+            <button class="btn btn-quiet" @click="salir">{{ t("Salir") }}</button>
           </template>
           <template v-else>
-            <RouterLink to="/ingresar" class="nav-link">Ingresar</RouterLink>
-            <RouterLink to="/registro" class="btn btn-primary btn-nav">Crear cuenta</RouterLink>
+            <RouterLink to="/ingresar" class="nav-link">{{ t("Ingresar") }}</RouterLink>
+            <RouterLink to="/registro" class="btn btn-primary btn-nav">{{ t("Crear cuenta") }}</RouterLink>
           </template>
         </nav>
+        <label v-if="!auth.esEmpresa&&!auth.esSuperadmin" class="idioma-control"><select :value="idioma" aria-label="Idioma / Language / Aru" @change="cambiarIdioma($event.target.value)"><option value="es">ES</option><option value="en">EN</option><option value="ay">AY</option></select></label>
         <button class="tema-switch" type="button" :aria-pressed="tema==='dark'" :aria-label="tema==='dark' ? 'Activar tema claro' : 'Activar tema oscuro'" :title="tema==='dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" @click="cambiarTema">
           <span class="tema-switch__sol" aria-hidden="true"></span><span class="tema-switch__luna" aria-hidden="true"></span>
         </button>
@@ -95,8 +98,8 @@ function salir() {
           <nav aria-label="Menú del panel">
             <template v-if="auth.esEmpresa"><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
             <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/liquidaciones">Pagos a empresas</RouterLink><RouterLink to="/admin/catalogos">Ubicaciones y actividades</RouterLink><RouterLink to="/admin/soporte">Configurar ConectaComunidad</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
-            <template v-else><RouterLink to="/">Explorar destinos</RouterLink><RouterLink to="/reservas">Mis viajes</RouterLink></template>
-            <RouterLink to="/mi-cuenta">Mi perfil</RouterLink>
+            <template v-else><RouterLink to="/">{{ t("Explorar destinos") }}</RouterLink><RouterLink to="/reservas">{{ t("Mis viajes") }}</RouterLink></template>
+            <RouterLink to="/mi-cuenta">{{ t("Mi perfil") }}</RouterLink>
           </nav>
         </div>
       </div>
@@ -106,21 +109,21 @@ function salir() {
     <footer class="site-footer">
       <div class="container footer-grid">
         <section class="footer-marca">
-          <RouterLink to="/" class="footer-logo"><img src="/branding/conectacomunidad.webp" alt="ConectaComunidad · Turismo comunitario Bolivia" loading="lazy"/></RouterLink>
-          <p>Experiencias, paisajes y comunidades que conectan.</p>
-          <span class="footer-bolivia">Descubre Bolivia a tu manera.</span>
+          <RouterLink to="/" class="footer-logo"><img :src="logo" alt="ConectaComunidad · Turismo comunitario Bolivia" loading="lazy"/></RouterLink>
+          <p>{{ t("Experiencias, paisajes y comunidades que conectan.") }}</p>
+          <span class="footer-bolivia">{{ t("Descubre Bolivia a tu manera.") }}</span>
         </section>
         <nav class="footer-navegacion" aria-label="Enlaces de pie de página">
-          <h2>Explora</h2>
-          <RouterLink to="/">Explorar destinos</RouterLink>
-          <RouterLink v-if="auth.esViajero" to="/reservas">Mis reservas</RouterLink>
+          <h2>{{ t("Explora") }}</h2>
+          <RouterLink to="/">{{ t("Explorar destinos") }}</RouterLink>
+          <RouterLink v-if="auth.esViajero" to="/reservas">{{ t("Mis reservas") }}</RouterLink>
           <RouterLink v-if="auth.esEmpresa" to="/empresa/paquetes">Mi empresa</RouterLink>
           <RouterLink v-if="auth.esSuperadmin" to="/admin">Administración</RouterLink>
-          <RouterLink to="/soporte">Ayuda y soporte</RouterLink>
+          <RouterLink to="/soporte">{{ t("Ayuda y soporte") }}</RouterLink>
         </nav>
         <section class="footer-contacto">
-          <h2>Estamos para ayudarte</h2>
-          <p v-if="!contactosFooter.length">Consulta los canales de atención en nuestra página de soporte.</p>
+          <h2>{{ t("Estamos para ayudarte") }}</h2>
+          <p v-if="!contactosFooter.length">{{ t("Consulta los canales de atención en nuestra página de soporte.") }}</p>
           <div v-for="c in contactosFooter" :key="c.id_contacto || c.tipo" class="footer-contacto__dato">
             <svg v-if="c.tipo==='telefono'||c.tipo==='whatsapp'" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2.5 2.5A16 16 0 0 1 6.5 10L9 8Z"/></svg>
             <svg v-else-if="c.tipo==='correo'" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/></svg>
@@ -131,7 +134,7 @@ function salir() {
           </div>
         </section>
       </div>
-      <div class="container footer-inferior"><span>ConectaComunidad · {{new Date().getFullYear()}}</span><span>Turismo comunitario en Bolivia</span></div>
+      <div class="container footer-inferior"><span>ConectaComunidad · {{new Date().getFullYear()}}</span><span>{{ t("Turismo comunitario en Bolivia") }}</span></div>
     </footer>
   </div>
 </template>
@@ -253,3 +256,4 @@ main { flex: 1; }
 .app-shell[data-role][data-theme] .workspace-inner strong{font-size:1rem}
 @media(max-width:800px){.app-shell[data-role][data-theme] .marca{font-size:1rem;white-space:normal}.app-shell[data-role][data-theme] .site-header__inner{gap:8px;min-height:72px}}
 </style>
+<style>.idioma-control select{min-height:44px;border:1px solid var(--color-line);border-radius:9px;background:var(--color-surface);color:var(--color-ink);padding:5px;font-weight:700}</style>
