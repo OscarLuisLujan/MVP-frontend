@@ -74,7 +74,7 @@ async function cambiarEstado(id, estado) {
           <td>Bs {{ r.precio_total }}</td>
           <td><span class="badge" :class="ESTADOS_RESERVA[r.estado]?.clase">{{ ESTADOS_RESERVA[r.estado]?.etiqueta || r.estado }}</span></td>
           <td class="tabla__acciones"><button class="btn btn-primary" @click="abrir(r.id_reserva)">Ver reserva</button>
-            <template v-if="!['cancelada', 'anulada'].includes(r.estado)">
+            <button v-if="r.estado==='anulada'" class="btn btn-primary" @click="cambiarEstado(r.id_reserva,'pendiente_pago')">Restaurar reserva</button><template v-if="!['cancelada', 'anulada'].includes(r.estado)">
               <input v-model="motivos[r.id_reserva]" placeholder="Motivo (opcional)" />
               <button class="btn btn-quiet" @click="cambiarEstado(r.id_reserva, 'anulada')">Anular</button>
             </template>
