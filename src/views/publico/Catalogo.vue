@@ -40,8 +40,6 @@ async function cargar() {
 
 function buscar() { if(filtros.page!==1) filtros.page=1; else cargar() }
 const portada=computed(()=>paquetes.value.find(p=>p.imagen_portada))
-const cargadas=ref(0)
-function imagenLista(){ cargadas.value++ }
 function limpiar(){filtros.q='';filtros.id_departamento='';buscar()}
 function explorar(){buscar();document.getElementById('experiencias')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function fecha(v){return v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('es-BO',{day:'numeric',month:'short'}):''}
@@ -61,7 +59,7 @@ watch(() => filtros.page, cargar)
 <div class="viajes">
 <section class="apertura-wrap"><div class="container apertura">
   <div class="introduccion"><div class="detalle-linea" aria-hidden="true"></div><h1>Bolivia, <em>más cerca.</em></h1><p>Encuentra tu próxima aventura. Explora experiencias de operadores locales y descubre Bolivia a tu manera.</p><a href="#experiencias" class="enlace">Explorar experiencias <span aria-hidden="true">→</span></a></div>
-  <figure class="portada" v-if="portada"><img :src="urlArchivo(portada.imagen_portada)" :alt="portada.nombre" fetchpriority="high" @load="imagenLista"/><figcaption><RouterLink :to="{name:'paquete-detalle',params:{id:portada.id_paquete}}">{{portada.nombre}} <span aria-hidden="true">↗</span></RouterLink></figcaption></figure>
+  <figure class="portada" v-if="portada"><img :src="urlArchivo(portada.imagen_portada)" :alt="portada.nombre" fetchpriority="high"/><figcaption><RouterLink :to="{name:'paquete-detalle',params:{id:portada.id_paquete}}">{{portada.nombre}} <span aria-hidden="true">↗</span></RouterLink></figcaption></figure>
   <div v-else class="portada-texto"><span>Tu próximo viaje empieza aquí.</span><p>Elige un destino y encuentra experiencias disponibles.</p></div>
   <form class="busqueda" @submit.prevent="explorar"><label>¿Qué te gustaría hacer?<input v-model="filtros.q" type="search" placeholder="Destino o experiencia"/></label><label>¿A dónde quieres ir?<select v-model="filtros.id_departamento"><option value="">Toda Bolivia</option><option v-for="d in departamentos" :key="d.id_departamento" :value="d.id_departamento">{{d.nombre}}</option></select></label><button class="btn btn-primary" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg> Buscar viajes</button></form>
 </div></section>
