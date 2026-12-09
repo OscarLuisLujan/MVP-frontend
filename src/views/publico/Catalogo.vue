@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, onMounted, watch, computed } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, watch, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { listarCatalogo } from '../../api/paquetes'
 import { ubicaciones } from '../../api/catalogos'
@@ -12,6 +12,9 @@ const total = ref(0)
 const cargando = ref(true)
 const error = ref(null)
 const departamentos = ref([])
+const aperturaEl = ref(null)
+const heroVisible = ref(true)
+let observadorHero = null
 
 const filtros = reactive({
   q: '',
@@ -45,6 +48,10 @@ function explorar(){buscar();document.getElementById('experiencias')?.scrollInto
 function fecha(v){return v?new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('es-BO',{day:'numeric',month:'short'}):''}
 
 onMounted(async () => {
+  if (typeof IntersectionObserver !== 'undefined' && aperturaEl.value) {
+    observadorHero = new IntersectionObserver(([entrada]) => { heroVisible.value = entrada.isIntersecting }, { threshold: 0.05 })
+    observadorHero.observe(aperturaEl.value)
+  }
   cargar()
   try {
     departamentos.value = await ubicaciones.departamentos()
@@ -53,11 +60,13 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => observadorHero?.disconnect())
+
 watch(() => filtros.page, cargar)
 </script>
 <template>
 <div class="viajes">
-<section class="apertura-wrap"><div class="container apertura">
+<section ref="aperturaEl" class="apertura-wrap" :class="{ 'hero-activo': heroVisible }"><div class="container apertura">
   <div class="introduccion"><div class="detalle-linea" aria-hidden="true"></div><h1>Bolivia, <em>más cerca.</em></h1><p>Encuentra tu próxima aventura. Explora experiencias de operadores locales y descubre Bolivia a tu manera.</p><a href="#experiencias" class="enlace">Explorar experiencias <span aria-hidden="true">→</span></a></div>
   <figure class="portada" v-if="portada"><img :src="urlArchivo(portada.imagen_portada)" :alt="portada.nombre" fetchpriority="high"/><figcaption><RouterLink :to="{name:'paquete-detalle',params:{id:portada.id_paquete}}">{{portada.nombre}} <span aria-hidden="true">↗</span></RouterLink></figcaption></figure>
   <div v-else class="portada-texto"><span>Tu próximo viaje empieza aquí.</span><p>Elige un destino y encuentra experiencias disponibles.</p></div>
@@ -69,7 +78,7 @@ watch(() => filtros.page, cargar)
 <AlertaError :error="error"/>
 <div v-if="cargando" class="grilla" aria-live="polite"><div v-for="i in 3" :key="i" class="esqueleto">Cargando experiencia…</div></div>
 <div v-else-if="!paquetes.length" class="vacio"><h3>No encontramos experiencias</h3><p>Prueba con otro destino o elimina los filtros.</p><button class="btn btn-primary" @click="limpiar">Ver todos los viajes</button></div>
-<TransitionGroup v-else name="listado" tag="div" class="grilla"><RouterLink v-for="p in paquetes" :key="p.id_paquete" :to="{name:'paquete-detalle',params:{id:p.id_paquete}}" class="viaje"><div class="foto"><img v-if="p.imagen_portada" :src="urlArchivo(p.imagen_portada)" :alt="p.nombre" loading="lazy"/><div v-else class="sin-foto"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 6-6 4 4 4-5 4 5"/></svg><span>Fotografía no disponible</span></div></div><div class="ubicacion">{{p.municipio_destino_nombre||p.departamento_destino_nombre}}</div><h3>{{p.nombre}}</h3><p>{{p.empresa_nombre}}</p><div class="pie"><div><small v-if="p.precio_minimo!=null">Desde · por persona</small><strong v-if="p.precio_minimo!=null">Bs {{p.precio_minimo}}</strong><small v-else>Consultar disponibilidad</small><small v-if="p.proxima_salida">Próxima salida: {{fecha(p.proxima_salida)}}</small></div><span class="flecha" aria-hidden="true">→</span></div></RouterLink></TransitionGroup>
+<TransitionGroup v-else name="listado" tag="div" class="grilla"><RouterLink v-for="(p,indice) in paquetes" :key="p.id_paquete" :style="{'--demora':Math.min(indice,7)*65+'ms'}" :to="{name:'paquete-detalle',params:{id:p.id_paquete}}" class="viaje"><div class="foto"><img v-if="p.imagen_portada" :src="urlArchivo(p.imagen_portada)" :alt="p.nombre" loading="lazy"/><div v-else class="sin-foto"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 6-6 4 4 4-5 4 5"/></svg><span>Fotografía no disponible</span></div></div><div class="ubicacion">{{p.municipio_destino_nombre||p.departamento_destino_nombre}}</div><h3>{{p.nombre}}</h3><p>{{p.empresa_nombre}}</p><div class="pie"><div><small v-if="p.precio_minimo!=null">Desde · por persona</small><strong v-if="p.precio_minimo!=null">Bs {{p.precio_minimo}}</strong><small v-else>Consultar disponibilidad</small><small v-if="p.proxima_salida">Próxima salida: {{fecha(p.proxima_salida)}}</small></div><span class="flecha" aria-hidden="true">→</span></div></RouterLink></TransitionGroup>
 <Paginador :page="filtros.page" :limit="filtros.limit" :total="total" @cambiar="p=>filtros.page=p"/>
 </section></div>
 </template>
