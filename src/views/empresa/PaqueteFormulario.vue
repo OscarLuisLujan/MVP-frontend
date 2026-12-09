@@ -90,6 +90,13 @@ async function guardar() {
   error.value = null
   mensaje.value = null
   try {
+    const normalizar = (items, key) => items.map(({ nombre, ...item }) => item[key] ? { ...item, [key]: Number(item[key]) } : { ...Object.fromEntries(Object.entries(item).filter(([k]) => k !== key)), nombre: nombre?.trim() })
+    const actividades = normalizar(form.actividades, 'id_actividad')
+    const servicios = normalizar(form.servicios, 'id_servicio')
+    for (const [items, key] of [[actividades, 'id_actividad'], [servicios, 'id_servicio']]) {
+      const claves = items.map(a => a[key] || a.nombre?.toLowerCase())
+      if (items.length > 50 || claves.some(k => !k) || new Set(claves).size !== claves.length) throw new Error('Completa los elementos sin repetirlos (máximo 50).')
+    }
     const payload = {
       id_departamento_destino: Number(form.id_departamento_destino),
       id_departamento_origen: Number(form.id_departamento_origen),
@@ -98,8 +105,8 @@ async function guardar() {
       nombre: form.nombre,
       descripcion: form.descripcion,
       duracion: form.duracion,
-      actividades: form.actividades,
-      servicios: form.servicios,
+      actividades,
+      servicios,
     }
     payload.id_municipio_destino = form.id_municipio_destino ? Number(form.id_municipio_destino) : null
 
