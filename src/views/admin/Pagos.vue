@@ -12,13 +12,13 @@ const total = ref(0)
 const cargando = ref(true)
 const error = ref(null)
 const mensaje = ref(null)
-const filtros = reactive({ estado: 'pendiente', page: 1, limit: 15 })
+const filtros = reactive({ estado: '', page: 1, limit: 15 })
 const motivos = ref({})
 const reembolso = reactive({id_reserva:'',monto:'',observaciones:'',comprobante:null})
 const enviandoReembolso = ref(false)
 const candidatas=ref([]), seleccion=ref(null), confirmacion=ref(false), buscando=ref(false), historial=ref([])
 async function cargarCandidatas(){buscando.value=true;try{let page=1,total=0,items=[];do{const d=await reservasApi.listarTodas({estado:'cancelada',page,limit:50});const lote=d.items??d;items.push(...lote);total=d.total??items.length;page++;if(!lote.length)break}while(items.length<total);candidatas.value=items; }catch(e){error.value=e}finally{buscando.value=false}}
-async function elegir(){seleccion.value=null;reembolso.monto='';reembolso.comprobante=null;if(!reembolso.id_reserva)return;try{const [d,p]=await Promise.all([reservasApi.obtener(reembolso.id_reserva),pagosApi.listarPorReserva(reembolso.id_reserva)]);seleccion.value=d;historial.value=p.items??p;reembolso.monto=d.monto_reembolso}catch(e){error.value=e}}
+async function elegir(){const id=reembolso.id_reserva;seleccion.value=null;historial.value=[];reembolso.monto='';reembolso.comprobante=null;if(!reembolso.id_reserva)return;try{const [d,p]=await Promise.all([reservasApi.obtener(reembolso.id_reserva),pagosApi.listarPorReserva(reembolso.id_reserva)]);if(reembolso.id_reserva!==id)return;seleccion.value=d;historial.value=p.items??p;reembolso.monto=d.monto_reembolso}catch(e){error.value=e}}
 function yaDevuelta(){return historial.value.some(p=>p.tipo_pago==='reembolso'&&p.estado==='verificado')}
 function confirmar(){if(seleccion.value?.qr_reembolso&&!yaDevuelta()&&reembolso.comprobante)confirmacion.value=true}
 
@@ -27,7 +27,7 @@ async function registrarReembolso() {
  if(!seleccion.value?.qr_reembolso||yaDevuelta()||!reembolso.comprobante)return
  enviandoReembolso.value = true
  error.value = null
- try { await pagosApi.registrarReembolso(reembolso); Object.assign(reembolso,{id_reserva:'',monto:'',observaciones:'',comprobante:null}); seleccion.value=null; await cargar();await cargarCandidatas(); mensaje.value='Reembolso registrado.' } catch(e) { error.value=e } finally { enviandoReembolso.value=false }
+ try { await pagosApi.registrarReembolso(reembolso); Object.assign(reembolso,{id_reserva:'',monto:'',observaciones:'',comprobante:null}); seleccion.value=null; filtros.estado='';filtros.page=1; await cargar();await cargarCandidatas(); mensaje.value='Reembolso registrado.' } catch(e) { error.value=e } finally { enviandoReembolso.value=false }
 }
 
 async function cargar() {
