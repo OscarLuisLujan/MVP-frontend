@@ -1,9 +1,10 @@
 <script setup>
-import { RouterView, RouterLink, useRouter } from 'vue-router'
+import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 function salir() {
   auth.cerrarSesion()
@@ -40,6 +41,17 @@ function salir() {
     </header>
 
     <main>
+      <div v-if="route.meta.requiereRol && auth.autenticado" class="workspace-nav" :class="auth.rol">
+        <div class="container workspace-inner">
+          <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : 'Área del viajero' }}</strong>
+          <nav aria-label="Menú del panel">
+            <template v-if="auth.esEmpresa"><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
+            <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
+            <template v-else><RouterLink to="/">Explorar destinos</RouterLink><RouterLink to="/reservas">Mis viajes</RouterLink></template>
+            <RouterLink to="/mi-cuenta">Mi perfil</RouterLink>
+          </nav>
+        </div>
+      </div>
       <RouterView />
     </main>
 
@@ -117,4 +129,11 @@ main { flex: 1; }
   .site-header__inner { height: auto; padding: 14px 24px; flex-wrap: wrap; }
   .nav-principal { gap: 14px; }
 }
+.workspace-nav { background: #e4eee5; border-bottom: 1px solid var(--color-line); }
+.workspace-nav.empresa { background: #f1e5d1; }
+.workspace-nav.superadmin { background: #243b40; color: #fff; }
+.workspace-inner { padding-block: 14px; display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+.workspace-inner nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.workspace-inner a { color: inherit; text-decoration: none; font-size: .92rem; padding-block: 5px; }
+.workspace-inner a.router-link-exact-active { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
 </style>
