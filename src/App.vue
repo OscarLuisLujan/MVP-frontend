@@ -1,10 +1,16 @@
 <script setup>
+import {ref,onMounted} from 'vue'
+import {soporte} from './api/catalogos'
+import {urlArchivo} from './api/http'
 import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
+const logo=ref('')
+async function cargarMarca(){try{const d=await soporte.listarActivos();logo.value=(d.items??d).find(x=>x.tipo==='logo_portal'&&x.valor!=='pendiente')?.valor||''}catch{logo.value=''}}
+onMounted(cargarMarca)
 
 function salir() {
   auth.cerrarSesion()
@@ -13,12 +19,12 @@ function salir() {
 </script>
 
 <template>
-  <div class="app-shell" :data-role="route.meta.requiereRol ? auth.rol : 'publico'">
+  <div class="app-shell" :data-role="auth.autenticado ? auth.rol : 'publico'" @marca-actualizada="cargarMarca">
     <header class="site-header">
       <div class="container site-header__inner">
         <RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'" class="marca">
-          <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#087F5B"/><circle cx="27" cy="10" r="4" fill="#FFB703"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#F26440" stroke-width="2"/></svg>
-          ConectaComunidad
+          <img v-if="logo" :src="urlArchivo(logo)" class="marca-logo" alt=""/><svg v-else width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#087F5B"/><circle cx="27" cy="10" r="4" fill="#FFB703"/><path d="M5 28L16 12L23 22L27 17L34 28Z" fill="#FFF8EC"/><path d="M5 31H33" stroke="#F26440" stroke-width="2"/></svg>
+          <span>ConectaComunidad<small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración de plataforma':'Gestión de operador turístico'}}</small></span>
         </RouterLink>
 
         <nav class="nav-principal" aria-label="Navegación principal">
@@ -52,12 +58,12 @@ function salir() {
           </nav>
         </div>
       </div>
-      <RouterView v-slot="{Component,route:pagina}"><Transition :name="auth.esViajero ? 'viajero-pagina' : ''" :css="auth.esViajero" mode="out-in"><component :is="Component" :key="pagina.path"/></Transition></RouterView>
+      <RouterView v-slot="{Component,route:pagina}"><Transition :name="auth.esViajero ? 'viajero-pagina' : ''" :css="auth.esViajero" mode="out-in"><component :is="Component" :key="pagina.path" @marca-actualizada="cargarMarca"/></Transition></RouterView>
     </main>
 
     <footer class="site-footer">
       <div class="container site-footer__inner">
-        <p>ConectaComunidad conecta viajeros con operadores de turismo comunitario en Bolivia.</p>
+        <div><strong>ConectaComunidad</strong><p>Turismo comunitario en Bolivia.</p></div><div><strong>{{auth.esSuperadmin?'Administración':auth.esEmpresa?'Mi empresa':'Tu próximo viaje'}}</strong><p><RouterLink :to="auth.esSuperadmin?'/admin':auth.esEmpresa?'/empresa/paquetes':'/'">Volver al inicio</RouterLink></p></div>
         <RouterLink to="/soporte">Contacto y soporte</RouterLink>
       </div>
     </footer>
@@ -148,4 +154,5 @@ main { flex: 1; }
 .site-footer a { color:#FFDF80; }
 @media(max-width:720px){.site-header {position:static;} .workspace-inner {gap:8px;} .workspace-inner nav {flex-wrap:nowrap;overflow-x:auto;width:100%;} .workspace-inner a {white-space:nowrap;} }
  .viajero-pagina-enter-active,.viajero-pagina-leave-active{transition:opacity .18s ease,transform .18s ease}.viajero-pagina-enter-from{opacity:0;transform:translateY(9px)}.viajero-pagina-leave-to{opacity:0;transform:translateY(-5px)}.btn{transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease}.btn:active:not(:disabled){transform:scale(.98)}.card{transition:box-shadow .18s ease}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--color-carmin);outline-offset:2px}@media(prefers-reduced-motion:reduce){.viajero-pagina-enter-active,.viajero-pagina-leave-active,.btn,.card{transition:none!important;transform:none!important}}
+ .marca-logo{width:48px;height:48px;object-fit:contain}.marca-rol{display:block;font-size:.72rem;font-weight:500;letter-spacing:.01em}.app-shell[data-role=superadmin]{background:#eef1f7;--color-carmin:#344e80;--color-carmin-deep:#26395d}.app-shell[data-role=empresa]{background:#edf6f7;--color-carmin:#00647c;--color-carmin-deep:#00485a}.app-shell[data-role=superadmin] .site-header{border-top-color:#344e80}.app-shell[data-role=empresa] .site-header{border-top-color:#00a2a5}.app-shell[data-role=superadmin] .site-footer{background:#26395d}.app-shell[data-role=empresa] .site-footer{background:#00485a}.site-footer__inner{gap:32px}.site-footer p{margin:8px 0}.workspace-inner a:hover{background:#ffffff26}.app-shell[data-role=superadmin] .workspace-inner a.router-link-exact-active{color:#26395d}.app-shell[data-role=empresa] .workspace-inner a.router-link-exact-active{color:#00485a}
 </style>
