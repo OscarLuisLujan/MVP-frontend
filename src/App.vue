@@ -38,6 +38,7 @@ function cambiarTema(){
   }
 }
 watch(()=>route.fullPath,()=>{menuAbierto.value=false})
+watch([idioma,()=>auth.esEmpresa,()=>auth.esSuperadmin],()=>{document.documentElement.lang=auth.esEmpresa||auth.esSuperadmin?'es':idioma.value},{immediate:true})
 async function cargarMarca(){
   try{
     const d=await soporte.listarActivos()
@@ -67,8 +68,8 @@ function salir() {
           <small v-if="auth.esSuperadmin||auth.esEmpresa" class="marca-rol">{{auth.esSuperadmin?'Administración':'Panel de empresa'}}</small>
         </RouterLink>
 
-        <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-        <nav id="navegacion-global" class="nav-principal" :class="{'nav-principal--abierta':menuAbierto}" aria-label="Navegación principal">
+        <button class="menu-toggle" type="button" :aria-expanded="menuAbierto" aria-controls="navegacion-global" :aria-label="menuAbierto ? t('Cerrar menú') : t('Abrir menú')" @click="menuAbierto=!menuAbierto"><svg v-if="!menuAbierto" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg v-else viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <nav id="navegacion-global" class="nav-principal" :class="{'nav-principal--abierta':menuAbierto}" :aria-label="t('Navegación principal')">
           <RouterLink v-if="!auth.esEmpresa&&!auth.esSuperadmin" to="/" class="nav-link">{{ t("Explorar destinos") }}</RouterLink>
           <RouterLink to="/soporte" class="nav-link">{{ t("Soporte") }}</RouterLink>
 
@@ -84,7 +85,7 @@ function salir() {
             <RouterLink to="/registro" class="btn btn-primary btn-nav">{{ t("Crear cuenta") }}</RouterLink>
           </template>
         </nav>
-        <label v-if="!auth.esEmpresa&&!auth.esSuperadmin" class="idioma-control"><select :value="idioma" aria-label="Idioma / Language / Aru" @change="cambiarIdioma($event.target.value)"><option value="es">ES</option><option value="en">EN</option><option value="ay">AY</option></select></label>
+        <label v-if="!auth.esEmpresa&&!auth.esSuperadmin" class="idioma-control"><select :value="idioma" aria-label="Idioma / Language / Aru" @change="cambiarIdioma($event.target.value)"><option value="es">Español</option><option value="en">English</option><option value="ay">Aymar aru</option></select></label>
         <button class="tema-switch" type="button" :aria-pressed="tema==='dark'" :aria-label="tema==='dark' ? 'Activar tema claro' : 'Activar tema oscuro'" :title="tema==='dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" @click="cambiarTema">
           <span class="tema-switch__sol" aria-hidden="true"></span><span class="tema-switch__luna" aria-hidden="true"></span>
         </button>
@@ -94,7 +95,7 @@ function salir() {
     <main :class="{'panel-lateral':route.meta.requiereRol&&(auth.esEmpresa||auth.esSuperadmin)}">
       <div v-if="route.meta.requiereRol && auth.autenticado" class="workspace-nav" :class="auth.rol">
         <div class="container workspace-inner">
-          <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : 'Área del viajero' }}</strong>
+          <strong>{{ auth.esEmpresa ? 'Panel de empresa' : auth.esSuperadmin ? 'Administración' : t('Área del viajero') }}</strong>
           <nav aria-label="Menú del panel">
             <template v-if="auth.esEmpresa"><RouterLink to="/empresa/paquetes">Mis paquetes</RouterLink><RouterLink to="/empresa/reservas">Reservas recibidas</RouterLink></template>
             <template v-else-if="auth.esSuperadmin"><RouterLink to="/admin">Resumen</RouterLink><RouterLink to="/admin/empresas">Empresas</RouterLink><RouterLink to="/admin/paquetes-pendientes">Aprobaciones</RouterLink><RouterLink to="/admin/reservas">Reservas</RouterLink><RouterLink to="/admin/pagos">Pagos</RouterLink><RouterLink to="/admin/liquidaciones">Pagos a empresas</RouterLink><RouterLink to="/admin/catalogos">Ubicaciones y actividades</RouterLink><RouterLink to="/admin/soporte">Configurar ConectaComunidad</RouterLink><RouterLink to="/admin/usuarios">Usuarios</RouterLink></template>
