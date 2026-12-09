@@ -39,3 +39,19 @@
 
 @media(min-width:1101px){.app-shell[data-role][data-theme] .marca-imagen{width:320px;height:94px}.app-shell[data-role][data-theme] .site-header__inner{min-height:100px}}
 @media(min-width:851px) and (max-width:1100px){.app-shell[data-role][data-theme] .marca-imagen{width:245px;height:78px}}
+
+/* Modales CoreUI: también cuando se montan fuera de app-shell. */
+.modal .modal-content{border-radius:20px;overflow:hidden;border:1px solid #9f7fb94a;box-shadow:0 24px 80px #17162e38;font-family:"Plus Jakarta Sans",sans-serif}
+.modal .modal-header{padding:22px 28px;border-bottom:1px solid #9f7fb94a;border-top:4px solid #E06487}
+.modal .modal-title{font-family:Outfit,sans-serif;font-size:1.35rem;font-weight:700}
+.modal .modal-body{padding:28px;line-height:1.65;overflow-wrap:anywhere}
+.modal .modal-body h2,.modal .modal-body h3{font-family:Outfit,sans-serif;margin:18px 0 12px}
+.modal .modal-body label{display:flex;flex-direction:column;gap:9px;margin:20px 0 16px;font-weight:650}
+.modal .modal-body :is(input:not([type=checkbox]):not([type=radio]),textarea,select){width:100%;padding:12px;border:1px solid #9f7fb97a;border-radius:10px;background:var(--cui-body-bg);color:var(--cui-body-color)}
+.modal .modal-body textarea{min-height:100px}
+.modal .modal-footer{padding:20px 28px;gap:12px;justify-content:center;flex-wrap:wrap}
+.modal .modal-footer button{min-height:44px;border-radius:10px;padding:10px 18px;font-weight:700}
+.modal .modal-dialog:not(.modal-xl):not(.modal-lg) .modal-body{text-align:center}
+.modal .modal-body label{text-align:left}
+.modal .modal-body article{margin:16px 0;padding:18px;border-radius:12px}
+@media(max-width:600px){.modal .modal-body,.modal .modal-header,.modal .modal-footer{padding:18px}.modal .modal-footer button{flex:1}}
