@@ -3,6 +3,7 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import * as reservasApi from '../../api/reservas'
 import * as pagosApi from '../../api/pagos'
 import { ESTADOS_RESERVA } from '../../api/reservas'
+import http from '../../api/http'
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
@@ -70,7 +71,12 @@ async function guardarContacto() {
 async function guardarParticipante(p) {
   try { await reservasApi.participantes.editar(p.id_participante, { nombres:p.nombres, apellidos:p.apellidos, documento_identidad:p.documento_identidad || '', telefono:p.telefono || '', ...(p.correo ? {correo:p.correo}: {}) }); await cargarTodo() } catch(e) { error.value = e }
 }
-onMounted(cargarTodo)
+const valoracion = reactive({calificacion:5,comentario:''})
+const valoracionId = ref(null), errorValoracion = ref(null), guardandoValoracion = ref(false)
+const puedeValorar = computed(()=>reserva.value?.estado==='confirmada' && reserva.value?.salida?.fecha_salida && new Date(reserva.value.salida.fecha_salida)<new Date(new Date().setHours(0,0,0,0)))
+async function cargarValoracion(){try{const {data}=await http.get('/observaciones/reserva/'+props.id);valoracionId.value=data.id_observacion;Object.assign(valoracion,{calificacion:data.calificacion,comentario:data.comentario||''})}catch(e){if(e.status!==404)errorValoracion.value=e}}
+async function guardarValoracion(){guardandoValoracion.value=true;errorValoracion.value=null;try{if(valoracionId.value)await http.patch('/observaciones/'+valoracionId.value,{...valoracion});else await http.post('/observaciones',{...valoracion,id_reserva:Number(props.id)});await cargarValoracion();mensajeAccion.value='Valoración guardada.'}catch(e){errorValoracion.value=e}finally{guardandoValoracion.value=false}}
+onMounted(async()=>{await cargarTodo();if(puedeValorar.value)await cargarValoracion()})
 
 function seleccionarArchivo(evento) {
   archivo.comprobante = evento.target.files[0] || null
@@ -191,7 +197,11 @@ async function cancelarReserva() {
             </button>
           </section>
 
-          <section v-if="pagos.length" class="card seccion">
+          <form v-if="puedeValorar" class="card seccion" @submit.prevent="guardarValoracion">
+<h2>{{valoracionId?'Editar valoración':'Valora tu experiencia'}}</h2><AlertaError :error="errorValoracion"/>
+<div role="group" aria-label="Calificación"><button v-for="n in 5" :key="n" type="button" :aria-label="n+' estrellas'" :aria-pressed="valoracion.calificacion===n" style="font-size:2rem;color:#C98A2E;background:none;border:0;cursor:pointer" @click="valoracion.calificacion=n">{{n<=valoracion.calificacion?'★':'☆'}}</button></div>
+<label>Comentario <textarea v-model="valoracion.comentario" maxlength="2000"/></label><button class="btn btn-primary" :disabled="guardandoValoracion">Guardar valoración</button></form>
+<section v-if="pagos.length" class="card seccion">
             <h2>Historial de pagos</h2>
             <ul class="lista-pagos">
               <li v-for="p in pagos" :key="p.id_pago">
