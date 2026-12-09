@@ -92,7 +92,7 @@ function seleccionarArchivo(evento) {
 }
 
 async function enviarComprobante() {
-  if (!aceptaPolitica.value || !archivo.comprobante || !montoValido.value) return
+  if (!qrPago.value || accionando.value || !aceptaPolitica.value || !archivo.comprobante || !montoValido.value) return
   accionando.value = true
   error.value = null
   mensajeAccion.value = null
@@ -104,7 +104,7 @@ async function enviarComprobante() {
     })
     mensajeAccion.value = 'Comprobante enviado. Quedará en revisión administrativa.'
     archivo.comprobante = null
-    await router.push('/')
+    await cargarTodo()
   } catch (e) {
     error.value = e
   } finally {
@@ -136,7 +136,7 @@ async function cancelarReserva() {
     <template v-else-if="reserva">
       <div class="reserva-detalle__cabecera">
         <div>
-          <h1>Reserva {{ reserva.codigo_reserva || ('#' + reserva.id_reserva) }}</h1>
+          <h1>Reserva RES-{{String(reserva.id_reserva).padStart(6,'0')}}</h1>
           <p class="reserva-detalle__fecha">Creada el {{ reserva.fecha_reserva }}</p>
         </div>
         <span class="badge" :class="ESTADOS_RESERVA[reserva.estado]?.clase">
@@ -209,11 +209,11 @@ async function cancelarReserva() {
 <h2>{{valoracionId?'Editar valoración':'Valora tu experiencia'}}</h2><AlertaError :error="errorValoracion"/>
 <div role="group" aria-label="Calificación"><button v-for="n in 5" :key="n" type="button" :aria-label="n+' estrellas'" :aria-pressed="valoracion.calificacion===n" style="font-size:2rem;color:#C98A2E;background:none;border:0;cursor:pointer" @click="valoracion.calificacion=n">{{n<=valoracion.calificacion?'★':'☆'}}</button></div>
 <label>Comentario <textarea v-model="valoracion.comentario" maxlength="2000"/></label><button class="btn btn-primary" :disabled="guardandoValoracion">Guardar valoración</button></form>
-<section v-if="reserva.estado==='cancelada' && reserva.monto_reembolso>0" class="card seccion"><h2>Devolución del anticipo</h2><p>Importe: <strong>Bs {{reserva.monto_reembolso}}</strong></p><div v-if="devoluciones.length" class="devolucion-exito"><h2>¡Tu devolución fue realizada!</h2><p>Gracias por usar nuestros servicios. Se registró la devolución correspondiente a tu anticipo.</p><article v-for="p in devoluciones" :key="p.id_pago"><strong>Bs {{p.monto}}</strong><p>50 % del anticipo, según la política de cancelación vigente.</p><a v-if="p.comprobante" class="btn btn-primary" :href="urlArchivo(p.comprobante)" target="_blank" rel="noopener noreferrer">Ver comprobante de devolución</a></article></div><template v-else><p>Sube tu QR bancario para recibir la devolución.</p><img v-if="reserva.qr_reembolso" :src="urlArchivo(reserva.qr_reembolso)" alt="Tu QR de devolución" style="max-width:220px"/><label>Imagen de tu QR<input type="file" accept="image/png,image/jpeg,image/webp" @change="qrPersonal=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="!qrPersonal||accionando" @click="subirQr">Guardar QR de devolución</button></template></section><section v-if="pagos.length" class="card seccion">
+<section v-if="reserva.estado==='cancelada' && (reserva.monto_reembolso>0 || devoluciones.length)" class="card seccion"><h2>Devolución del anticipo</h2><p>Importe: <strong>Bs {{reserva.monto_reembolso}}</strong></p><div v-if="devoluciones.length" class="devolucion-exito"><h2>¡Tu devolución fue realizada!</h2><p>Gracias por usar nuestros servicios. Se registró la devolución correspondiente a tu anticipo.</p><article v-for="p in devoluciones" :key="p.id_pago"><strong>Bs {{p.monto}}</strong><p>50 % del anticipo, según la política de cancelación vigente.</p><a v-if="p.comprobante" class="btn btn-primary" :href="urlArchivo(p.comprobante)" target="_blank" rel="noopener noreferrer">Ver comprobante de devolución</a></article></div><template v-else><p>Sube tu QR bancario para recibir la devolución.</p><img v-if="reserva.qr_reembolso" :src="urlArchivo(reserva.qr_reembolso)" alt="Tu QR de devolución" style="max-width:220px"/><label>Imagen de tu QR<input type="file" accept="image/png,image/jpeg,image/webp" @change="qrPersonal=$event.target.files[0]"/></label><button class="btn btn-primary" :disabled="!qrPersonal||accionando" @click="subirQr">Guardar QR de devolución</button></template></section><section v-if="pagos.length" class="card seccion">
             <h2>Historial de pagos</h2>
             <ul class="lista-pagos">
               <li v-for="p in pagos" :key="p.id_pago">
-                Bs {{ p.monto }} ·
+                {{p.tipo_pago==='reembolso'?'Devolución':'Anticipo'}} · Bs {{ p.monto }} ·
                 <span class="badge" :class="{ ok: p.estado === 'verificado', danger: p.estado === 'rechazado', warn: p.estado === 'pendiente' }">
                   {{ p.estado }}
                 </span>
