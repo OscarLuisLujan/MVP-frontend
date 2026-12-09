@@ -42,7 +42,7 @@ watch(() => form.cantidad_personas, ajustarParticipantes)
 onMounted(async () => {
   try {
     salida.value = await salidasApi.obtener(props.idSalida)
-    try{const h=await horarios.porSalida(props.idSalida);itinerario.value=h.items??h}catch(e){errorItinerario.value=e}
+    try{const h=await horarios.porSalida(props.idSalida);itinerario.value=[...(h.items??h)].sort((a,b)=>String(a.hora_inicio).localeCompare(String(b.hora_inicio)))}catch(e){errorItinerario.value=e}
   } catch (e) {
     error.value = e
   } finally {
@@ -96,7 +96,7 @@ async function enviar() {
         </p>
       </div>
 
-      <section class="card resumen-salida"><h2>Itinerario de tu viaje</h2><AlertaError :error="errorItinerario"/><p v-if="!itinerario.length&&!errorItinerario">La empresa todavía no publicó horarios.</p><article v-for="h in itinerario" :key="h.id_horario" style="padding:12px;border-bottom:1px solid #ddd"><strong>{{String(h.hora_inicio).slice(0,5)}} – {{h.hora_fin?String(h.hora_fin).slice(0,5):'Por definir'}} · {{h.actividad_nombre??h.nombre_actividad??h.nombre}}</strong><p>{{h.observaciones}}</p></article></section><form class="card reserva-form" @submit.prevent="enviar">
+      <section class="card resumen-salida"><h2>Itinerario de tu viaje</h2><AlertaError :error="errorItinerario"/><p v-if="!itinerario.length&&!errorItinerario">La empresa todavía no publicó horarios.</p><article v-for="h in itinerario" :key="h.id_horario" style="padding:12px;border-bottom:1px solid #ddd"><strong>{{String(h.hora_inicio).slice(0,5)}} – {{h.hora_fin?String(h.hora_fin).slice(0,5):'Por definir'}} · {{h.actividad_nombre??h.nombre_actividad??h.nombre}}</strong><p v-if="h.descripcion">{{h.descripcion}}</p><p v-if="h.observaciones">{{h.observaciones}}</p></article></section><form class="card reserva-form" @submit.prevent="enviar">
         <h2>Datos de contacto</h2>
         <div class="field-fila">
           <div class="field">
@@ -152,11 +152,11 @@ async function enviar() {
         </div>
 
         <p class="reserva-form__precio">
-          El precio total lo calcula y confirma el sistema al crear la reserva.
+          Total estimado: Bs {{(Number(salida.precio)*Number(form.cantidad_personas)).toFixed(2)}}. El servidor confirma el importe al crear la reserva.
         </p>
 
         <button type="submit" class="btn btn-primary" :disabled="enviando">
-          {{ enviando ? 'Creando reserva…' : 'Crear reserva' }}
+          {{ enviando ? 'Creando reserva…' : 'Confirmar reserva y continuar al pago' }}
         </button>
       </form>
     </template>
