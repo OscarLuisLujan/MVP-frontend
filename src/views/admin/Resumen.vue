@@ -1,31 +1,14 @@
 <script setup>
-import { RouterLink } from 'vue-router'
-
-const accesos = [
-  { to: 'admin-empresas', titulo: 'Empresas', texto: 'Crear, verificar y suspender operadores.' },
-  { to: 'admin-paquetes-pendientes', titulo: 'Paquetes pendientes', texto: 'Aprobar o rechazar fichas enviadas a revisión.' },
-  { to: 'admin-reservas', titulo: 'Reservas', texto: 'Consultar y administrar todas las reservas.' },
-  { to: 'admin-pagos', titulo: 'Pagos', texto: 'Verificar comprobantes y registrar reembolsos.' },
-  { to: 'admin-usuarios', titulo: 'Usuarios', texto: 'Buscar, bloquear y restablecer contraseñas.' },
-]
+import {ref,onMounted,computed} from 'vue'
+import {CButton,CCard,CCardBody,CSpinner} from '@coreui/vue'
+import http from '../../api/http'
+import AlertaError from '../../components/AlertaError.vue'
+const datos=ref(null),error=ref(null),cargando=ref(false),fecha=ref('')
+const alertas=[['aprobaciones','Paquetes por aprobar','/admin/paquetes-pendientes'],['comprobantes','Comprobantes por revisar','/admin/reservas'],['devoluciones','Devoluciones pendientes','/admin/reservas'],['verificaciones','Empresas por verificar','/admin/empresas']]
+async function cargar(){cargando.value=true;error.value=null;try{datos.value=(await http.get('/reportes/resumen')).data}catch(e){error.value=e}finally{cargando.value=false}}
+onMounted(cargar)
+const viajes=computed(()=>datos.value?.calendario.filter(v=>!fecha.value||v.fecha===fecha.value)??[])
+function exportar(){const rows=[['Fecha','Hora','Paquete','Empresa'],...viajes.value.map(v=>[v.fecha,v.hora_salida,v.paquete,v.empresa])];const csv=rows.map(r=>r.map(v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}).join(';')).join('\r\n');const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='calendario-conectacomunidad.csv';a.click();URL.revokeObjectURL(url)}
 </script>
-
-<template>
-  <div class="container admin-resumen">
-    <h1>Administración</h1>
-    <div class="admin-resumen__grilla">
-      <RouterLink v-for="a in accesos" :key="a.to" :to="{ name: a.to }" class="card admin-resumen__tarjeta">
-        <h2>{{ a.titulo }}</h2>
-        <p>{{ a.texto }}</p>
-      </RouterLink>
-    </div>
-  </div>
-</template>
-
-<style scoped>
-.admin-resumen { padding: 40px 0 64px; }
-.admin-resumen__grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; }
-.admin-resumen__tarjeta { padding: 22px; text-decoration: none; color: inherit; }
-.admin-resumen__tarjeta h2 { font-size: 1.1rem; margin-bottom: 8px; }
-.admin-resumen__tarjeta p { margin: 0; color: var(--color-ink-soft); font-size: 0.92rem; }
-</style>
+<template><div class="container resumen"><header class="cabecera"><div><h1>Resumen de administración</h1><p>Operaciones pendientes y próximos viajes.</p></div><CButton color="primary" :disabled="cargando" @click="cargar">Actualizar datos</CButton></header><AlertaError :error="error"/><CSpinner v-if="cargando"/><template v-if="datos"><div class="metricas"><CCard v-for="[k,t] in [['empresas','Empresas activas'],['reservas','Reservas registradas'],['comisiones','Comisiones de pagos transferidos (Bs)']]" :key="k"><CCardBody><span>{{t}}</span><strong>{{datos.indicadores[k]}}</strong></CCardBody></CCard></div><section class="card bloque"><h2>Requieren tu atención</h2><RouterLink v-for="[k,t,url] in alertas" :key="k" :to="url" class="pendiente"><span>{{t}}</span><strong>{{datos.indicadores[k]}}</strong></RouterLink></section><section class="card bloque"><h2>Reservas por mes</h2><p v-if="!datos.meses.length">Sin reservas registradas.</p><div v-for="m in datos.meses" :key="m.mes" class="barra"><span>{{m.mes}}</span><progress :value="m.cantidad" :max="Math.max(1,...datos.meses.map(x=>x.cantidad))"/><strong>{{m.cantidad}}</strong></div></section><section class="card bloque"><h2>Calendario de próximos 60 días</h2><label>Filtrar por fecha <input type="date" v-model="fecha"/></label><CButton color="secondary" @click="fecha=''">Todas las fechas</CButton> <CButton color="primary" @click="exportar">Exportar CSV para Excel</CButton><p v-if="!viajes.length">No hay viajes para esta selección.</p><div v-for="v in viajes" :key="v.id_salida" class="pendiente"><strong>{{v.fecha}} · {{v.hora_salida||'Sin hora'}}</strong><span>{{v.paquete}} — {{v.empresa}}</span></div></section><section class="card bloque"><h2>Últimas revisiones de paquetes</h2><p>Última revisión registrada por paquete, no historial completo de auditoría.</p><div v-for="(h,i) in datos.historial" :key="i" class="pendiente"><span>{{h.referencia}} · {{h.responsable}}</span><strong>{{h.estado}} · {{new Date(h.fecha).toLocaleString('es-BO')}}</strong></div></section></template></div></template>
+<style scoped>.resumen{padding-block:32px}.cabecera,.pendiente{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}.metricas strong{display:block;font-size:2rem;color:var(--color-carmin)}.bloque{padding:24px;margin-top:20px}.pendiente{padding:14px 0;border-bottom:1px solid var(--color-line)}.barra{display:grid;grid-template-columns:85px 1fr 45px;align-items:center;gap:12px;margin:12px 0}progress{width:100%;accent-color:var(--color-carmin)}</style>
