@@ -45,10 +45,11 @@ watch(() => filtros.page, cargar)
     <p v-else-if="!reservas.length" class="vacio">No hay reservas con este filtro.</p>
 
     <table v-else class="tabla">
-      <thead><tr><th>Código</th><th>Personas</th><th>Total</th><th>Estado</th></tr></thead>
+      <thead><tr><th>N.º</th><th>Código</th><th>Personas</th><th>Total</th><th>Estado</th></tr></thead>
       <tbody>
-        <tr v-for="r in reservas" :key="r.id_reserva">
-          <td>{{ r.codigo_reserva || ('#' + r.id_reserva) }}</td>
+        <tr v-for="(r,i) in reservas" :key="r.id_reserva">
+<td>{{(filtros.page-1)*filtros.limit+i+1}}</td>
+          <td>RES-{{String(r.id_reserva).padStart(6,'0')}}</td>
           <td>{{ r.cantidad_personas }}</td>
           <td>Bs {{ r.precio_total }}</td>
           <td><span class="badge" :class="ESTADOS_RESERVA[r.estado]?.clase">{{ ESTADOS_RESERVA[r.estado]?.etiqueta || r.estado }}</span></td>
