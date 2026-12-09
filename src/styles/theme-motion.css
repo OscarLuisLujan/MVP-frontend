@@ -315,3 +315,34 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
    animation:none!important;
  }
 }
+
+/* Ajuste de contraste final para acciones principales en modo claro. */
+.app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-primary,
+.app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-nav{
+  background:#af2d25!important;
+  border-color:#af2d25!important;
+  color:white!important;
+}
+.app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-primary:hover:not(:disabled),
+.app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-nav:hover:not(:disabled){
+  background:#841f1d!important;border-color:#841f1d!important;
+}
+/* View Transitions es progresivo: navegadores sin soporte cambian normalmente. */
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){animation:tema-salida .22s ease both}
+  ::view-transition-new(root){animation:tema-llegada .36s cubic-bezier(.16,1,.3,1) both}
+  @keyframes tema-salida{to{opacity:0}}
+  @keyframes tema-llegada{from{opacity:0}to{opacity:1}}
+  .app-shell .site-header,
+  .app-shell .site-footer,
+  .app-shell .card,
+  .app-shell .workspace-nav,
+  .app-shell .btn-ghost {
+    transition:background-color .28s ease,color .28s ease,border-color .28s ease;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  .app-shell .apertura-wrap,.app-shell .portada,.app-shell .viaje,
+  .app-shell .introduccion h1,.app-shell .introduccion p{animation:none!important}
+}
