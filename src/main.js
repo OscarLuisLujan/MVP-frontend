@@ -8,6 +8,7 @@ import './styles/theme-motion.css'
 import './styles/brand-v2.css'
 import './styles/layout-identity.css'
 import './styles/home-experience.css'
+import './styles/form-polish.css'
 
 // Evita el destello del tema incorrecto antes de montar Vue.
 try {
