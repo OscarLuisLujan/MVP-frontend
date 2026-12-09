@@ -65,8 +65,13 @@ const router = createRouter({
   },
 })
 
-router.beforeEach((to) => {
+let sesionVerificada = false
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  if (!sesionVerificada && auth.token) {
+    sesionVerificada = true
+    try { await auth.refrescarPerfil() } catch (e) { if (e.status === 401 || e.status === 403) auth.cerrarSesion(); else sesionVerificada = false }
+  }
 
   if (to.meta.soloInvitado && auth.autenticado) {
     return { name: 'inicio' }
