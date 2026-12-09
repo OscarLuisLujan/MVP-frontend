@@ -6,6 +6,7 @@ const router=useRouter()
 import * as salidasApi from '../../api/salidas'
 import { horarios } from '../../api/catalogos'
 import { obtenerFichaPrivada } from '../../api/paquetes'
+import AvisoExito from '../../components/AvisoExito.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
@@ -16,7 +17,7 @@ const horario = reactive({id_paquete_actividad:'',hora_inicio:'',hora_fin:'',obs
 function limpiarHorario(){horarioId.value=null;Object.assign(horario,{id_paquete_actividad:'',hora_inicio:'',hora_fin:'',observaciones:''})}
 async function abrirAgenda(id){salidaAgenda.value=id;limpiarHorario();agenda.value=[];error.value=null;try{const [a,p]=await Promise.all([horarios.porSalida(id),obtenerFichaPrivada(props.id)]);if(salidaAgenda.value!==id)return;agenda.value=a.items??a;actividades.value=p.actividades??p.paquete?.actividades??[]}catch(e){error.value=e}}
 function editarHorario(h){horarioId.value=h.id_horario;Object.assign(horario,{id_paquete_actividad:h.id_paquete_actividad,hora_inicio:String(h.hora_inicio).slice(0,5),hora_fin:String(h.hora_fin??'').slice(0,5),observaciones:h.observaciones??''})}
-async function guardarHorario(){guardandoHorario.value=true;error.value=null;try{const datos={hora_inicio:horario.hora_inicio,hora_fin:horario.hora_fin||undefined,observaciones:horario.observaciones};if(horarioId.value)await horarios.editar(horarioId.value,datos);else await horarios.crear({...datos,id_salida:Number(salidaAgenda.value),id_paquete_actividad:Number(horario.id_paquete_actividad)});await abrirAgenda(salidaAgenda.value)}catch(e){error.value=e}finally{guardandoHorario.value=false}}
+async function guardarHorario(){guardandoHorario.value=true;error.value=null;try{const datos={hora_inicio:horario.hora_inicio,hora_fin:horario.hora_fin||undefined,observaciones:horario.observaciones};if(horarioId.value)await horarios.editar(horarioId.value,datos);else await horarios.crear({...datos,id_salida:Number(salidaAgenda.value),id_paquete_actividad:Number(horario.id_paquete_actividad)});await abrirAgenda(salidaAgenda.value);mensaje.value='Itinerario actualizado.'}catch(e){error.value=e}finally{guardandoHorario.value=false}}
 async function borrarHorario(h){if(!confirm('¿Eliminar horario?'))return;try{await horarios.eliminar(h.id_horario);await abrirAgenda(salidaAgenda.value)}catch(e){error.value=e}}
 
 const cargando = ref(true)
@@ -84,6 +85,7 @@ async function cambiarEstado(id, estado) {
   error.value = null
   try {
     await salidasApi.cambiarEstado(id, estado)
+    mensaje.value='Estado del viaje actualizado.'
     cargar()
   } catch (e) {
     error.value = e
@@ -96,7 +98,7 @@ async function cambiarEstado(id, estado) {
     <h1>Salidas del paquete</h1><p v-if="!cargando&&!salidas.some(s=>s.estado==='programada'&&String(s.fecha_salida).slice(0,10)>=new Date().toLocaleDateString('sv-SE'))" class="alert warn">Debes registrar al menos una salida futura para solicitar aprobación.</p><button class="btn btn-primary" @click="router.push('/empresa/paquetes')">Volver a mis paquetes</button>
 
     <AlertaError :error="error" />
-    <p v-if="mensaje" class="alert ok">{{ mensaje }}</p>
+    <AvisoExito :mensaje="mensaje||''"/>
 
     <form class="card formulario-salida" @submit.prevent="crearSalida">
       <h2>{{ editando ? 'Editar salida' : 'Nueva salida' }}</h2>
