@@ -81,9 +81,10 @@ async function restablecer(id) {
     <p v-if="cargando">Cargando…</p>
 
     <table v-else class="tabla">
-      <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+      <thead><tr><th>N.º</th><th>Referencia</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
       <tbody>
-        <tr v-for="u in lista" :key="u.id_usuario">
+        <tr v-for="(u,i) in lista" :key="u.id_usuario">
+<td>{{ i+1}}</td><td>USR-{{String(u.id_usuario).padStart(6,'0')}}</td>
           <td>{{ u.nombres }} {{ u.apellidos }}</td>
           <td>{{ u.correo }}</td>
           <td><span class="badge">{{ u.rol }}</span></td>
