@@ -92,10 +92,11 @@ async function archivarPaquete(id) {
 
     <table v-else class="tabla">
       <thead>
-        <tr><th>Nombre</th><th>Estado</th><th>Aprobación</th><th></th></tr>
+        <tr><th>N.º</th><th>Referencia</th><th>Nombre</th><th>Estado</th><th>Aprobación</th><th></th></tr>
       </thead>
       <tbody>
-        <tr v-for="p in paquetes" :key="p.id_paquete">
+        <tr v-for="(p,i) in paquetes" :key="p.id_paquete">
+<td>{{(filtros.page-1)*filtros.limit+i+1}}</td><td>PAQ-{{String(p.id_paquete).padStart(6,'0')}}</td>
           <td>{{ p.nombre }}</td>
           <td><span class="badge">{{ p.estado }}</span></td>
           <td>
