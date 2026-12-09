@@ -42,7 +42,7 @@ async function crearSalida() {
       id_paquete: Number(props.id),
       fecha_salida: form.fecha_salida,
       fecha_retorno: form.fecha_retorno || undefined,
-      hora_salida: form.hora_salida,
+      hora_salida: form.hora_salida || undefined,
       hora_retorno: form.hora_retorno || undefined,
       capacidad_maxima: Number(form.capacidad_maxima),
       precio: Number(form.precio),
@@ -84,11 +84,11 @@ async function cambiarEstado(id, estado) {
         </div>
         <div class="field">
           <label>Fecha de retorno</label>
-          <input v-model="form.fecha_retorno" type="date" />
+          <input v-model="form.fecha_retorno" type="date" :min="form.fecha_salida" />
         </div>
         <div class="field">
           <label>Hora de salida</label>
-          <input v-model="form.hora_salida" type="time" required />
+          <input v-model="form.hora_salida" type="time" />
         </div>
         <div class="field">
           <label>Hora de retorno</label>
@@ -102,7 +102,7 @@ async function cambiarEstado(id, estado) {
         </div>
         <div class="field">
           <label>Precio (Bs)</label>
-          <input v-model.number="form.precio" type="number" min="0.01" step="0.01" required />
+          <input v-model.number="form.precio" type="number" min="0.01" max="1000000" step="0.01" required />
         </div>
       </div>
       <button type="submit" class="btn btn-primary" :disabled="creando">
