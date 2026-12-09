@@ -61,7 +61,7 @@ async function restablecer(id) {
     <h1>Usuarios</h1>
 
     <div class="admin-usuarios__filtros">
-      <input v-model="filtros.q" placeholder="Buscar por nombre o correo" @keyup.enter="cargar" />
+      <input v-model="filtros.q" aria-label="Buscar usuarios por nombre o correo" placeholder="Buscar por nombre o correo" @keyup.enter="cargar" />
       <select v-model="filtros.rol">
         <option value="">Todos los roles</option>
         <option value="viajero">Viajero</option>
