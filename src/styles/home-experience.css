@@ -1,0 +1,71 @@
+/* Portada turística: identidad Horizonte Andino y movimiento con propósito */
+.app-shell[data-role][data-theme] .viajes .apertura-wrap{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(115deg,#f1e8f8,#eddaf3 34%,#f8cfdb 66%,#ffe0d0);
+  background-size:220% 220%;
+}
+.app-shell[data-role][data-theme] .viajes .apertura-wrap::before{
+ content:"";position:absolute;width:480px;height:480px;left:-200px;top:-275px;border-radius:50%;
+ background:radial-gradient(circle,#9f7fb93f 0%,transparent 70%);pointer-events:none;
+}
+.app-shell[data-role][data-theme] .viajes .apertura-wrap::after{
+ content:"";position:absolute;width:520px;height:520px;right:-220px;bottom:-290px;border-radius:50%;
+ background:radial-gradient(circle,#ed7b5f50 0%,transparent 72%);pointer-events:none;
+}
+.app-shell[data-role][data-theme] .introduccion h1{font-size:clamp(3.25rem,6vw,5.55rem)!important;font-weight:800!important;max-width:12ch;letter-spacing:-.04em}
+.app-shell[data-role][data-theme] .introduccion em{font-family:"Fraunces",Georgia,serif!important;font-size:.91em;white-space:nowrap}
+.app-shell[data-role][data-theme] .introduccion p{font-size:1.09rem;line-height:1.75;max-width:41ch}
+.app-shell[data-role][data-theme] .hero-manifiesto{display:flex;align-items:center;flex-wrap:wrap;gap:13px;margin-top:31px;color:#595074;font-size:.82rem;font-weight:750}
+.app-shell[data-role][data-theme] .hero-manifiesto i{display:block;width:6px;height:6px;border-radius:50%;background:#E06487}
+.app-shell[data-role][data-theme="dark"] .hero-manifiesto{color:#f4d9ee}
+.app-shell[data-role][data-theme] .portada{border-radius:18px 18px 80px 18px;overflow:hidden}
+.app-shell[data-role][data-theme] .portada-chip{position:absolute;top:19px;left:19px;z-index:3;display:inline-flex;align-items:center;min-height:34px;padding:6px 13px;border-radius:50px;background:#fffdf4f0;color:#373768;font-size:.75rem;font-weight:800;box-shadow:0 8px 18px #30254222}
+.app-shell[data-role][data-theme] .portada-texto{position:relative;background:linear-gradient(155deg,#494576 10%,#a56eaf 52%,#e47d91 77%,#ed7b5f);overflow:hidden}
+.app-shell[data-role][data-theme] .portada-texto__titulo{font-family:"Outfit",sans-serif!important;font-size:clamp(2rem,3.7vw,3.5rem)!important;font-weight:800;line-height:1.15;max-width:13ch;position:relative;z-index:2}
+.app-shell[data-role][data-theme] .portada-texto p{max-width:24ch;position:relative;z-index:2;color:#fff!important}
+.app-shell[data-role][data-theme] .portada-sol{position:absolute;display:block;width:195px;height:195px;right:-35px;top:-28px;border-radius:50%;background:#ffc7a0b0;box-shadow:0 20px 70px #f9bd8a44}
+.app-shell[data-role][data-theme] .portada-cumbre{position:absolute;display:block;inset:auto -30px -8px 5%;height:55%;background:#373768b8;clip-path:polygon(0 100%,22% 42%,32% 61%,50% 11%,71% 69%,84% 39%,100% 100%);z-index:0}
+.app-shell[data-role][data-theme] .busqueda{border-radius:17px;box-shadow:0 18px 42px rgba(55,55,104,.15);margin-top:-30px}
+.app-shell[data-role][data-theme] .busqueda button{background:#ED7B5F!important;color:#292944!important;border-color:#ED7B5F!important;font-size:.95rem;font-weight:800;min-height:56px}
+.app-shell[data-role][data-theme] .busqueda button:hover{background:#ef9b7b!important;border-color:#ef9b7b!important;color:#292944!important}
+.app-shell[data-role][data-theme] .experiencias{padding-top:45px}
+.app-shell[data-role][data-theme] .destinos button{font-weight:750}
+.app-shell[data-role][data-theme] .destinos button.activo{background:#373768;border-color:#373768;color:#fff}
+.app-shell[data-role][data-theme] .resultados{margin-top:44px;margin-bottom:27px}
+.app-shell[data-role][data-theme] .resultados h2{font-family:"Outfit",sans-serif!important;font-size:clamp(2.2rem,3.1vw,2.85rem)!important;line-height:1.14}
+.app-shell[data-role][data-theme] .viaje{border-radius:15px;will-change:auto}
+.app-shell[data-role][data-theme] .viaje h3{font-size:1.26rem!important;line-height:1.3}
+.app-shell[data-role][data-theme] .viaje .foto{border-radius:15px;aspect-ratio:1.38}
+.app-shell[data-role][data-theme] .viaje .flecha{border-radius:50%;border-color:#E06487;color:var(--color-ink)}
+.app-shell[data-role][data-theme] .viaje:hover .flecha{background:#E06487;color:#292944;transform:translateX(4px)}
+.app-shell[data-role][data-theme] .viaje:hover{transform:translateY(-6px)}
+.app-shell[data-role][data-theme] .vacio{padding:45px}
+@media(prefers-reduced-motion:no-preference){
+ .app-shell[data-role][data-theme] .viajes .apertura-wrap.hero-activo{animation:cielo-andino 12s ease-in-out infinite alternate}
+ .app-shell[data-role][data-theme] .viajes .apertura-wrap.hero-activo::before{animation:orbita-andina 9s ease-in-out infinite alternate}
+ .app-shell[data-role][data-theme] .viajes .apertura-wrap.hero-activo::after{animation:orbita-andina 13s ease-in-out infinite alternate-reverse}
+ .app-shell[data-role][data-theme] .introduccion h1{animation:titulo-andino .7s cubic-bezier(.16,1,.3,1) both}
+ .app-shell[data-role][data-theme] .hero-manifiesto{animation:manifiesto-andino .6s .38s cubic-bezier(.16,1,.3,1) both}
+ .app-shell[data-role][data-theme] .portada-chip{animation:chip-flota 4s ease-in-out infinite alternate}
+ .app-shell[data-role][data-theme] .portada-sol{animation:sol-flota 7s ease-in-out infinite alternate}
+ .app-shell[data-role][data-theme] .portada-cumbre{animation:cumbre-aparece 1.05s cubic-bezier(.16,1,.3,1) both}
+ .app-shell[data-role][data-theme] .experiencias:not(.experiencias-visible) .resultados{opacity:0;transform:translateY(14px)}
+ .app-shell[data-role][data-theme] .experiencias-visible .resultados{animation:resultados-andinos .55s cubic-bezier(.16,1,.3,1) both}
+ .app-shell[data-role][data-theme] .viaje{animation:tarjeta-andina .58s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--demora,0ms)}
+ .app-shell[data-role][data-theme] .viaje .foto img{transition:transform .6s cubic-bezier(.16,1,.3,1),filter .5s ease}
+ .app-shell[data-role][data-theme] .viaje:hover .foto img{transform:scale(1.075);filter:saturate(1.08)}
+ .app-shell[data-role][data-theme] .busqueda button:hover svg{transform:rotate(-13deg) scale(1.09)}
+ .app-shell[data-role][data-theme] .busqueda button svg{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes cielo-andino{from{background-position:8% 38%}to{background-position:90% 67%}}
+@keyframes orbita-andina{to{transform:translate(35px,24px) scale(1.07)}}
+@keyframes titulo-andino{from{opacity:.6;clip-path:inset(0 0 30% 0);transform:translateY(19px)}to{opacity:1;clip-path:inset(0);transform:translateY(0)}}
+@keyframes manifiesto-andino{from{opacity:.4;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes chip-flota{to{transform:translateY(-8px)}}
+@keyframes sol-flota{to{transform:translate(-20px,15px)}}
+@keyframes cumbre-aparece{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes resultados-andinos{from{opacity:.3;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tarjeta-andina{from{opacity:.4;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){.app-shell[data-role][data-theme] .busqueda{margin-top:0}.app-shell[data-role][data-theme] .introduccion h1{font-size:clamp(2.8rem,9vw,4.1rem)!important}.app-shell[data-role][data-theme] .portada-sol{width:145px;height:145px}.app-shell[data-role][data-theme] .hero-manifiesto{margin-top:16px}}
+@media(max-width:440px){.app-shell[data-role][data-theme] .introduccion em{white-space:normal}.app-shell[data-role][data-theme] .portada-texto__titulo{font-size:2rem!important}}
+@media(prefers-reduced-motion:reduce){.app-shell[data-role][data-theme] .viaje:hover{transform:none}.app-shell[data-role][data-theme] .experiencias:not(.experiencias-visible) .resultados{opacity:1;transform:none}}
