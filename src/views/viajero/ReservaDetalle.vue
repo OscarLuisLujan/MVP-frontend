@@ -30,7 +30,7 @@ const puedeEditar = computed(() =>
   reserva.value && ['pendiente_pago', 'pendiente_revision', 'rechazada'].includes(reserva.value.estado)
 )
 const puedeCancelar = computed(() =>
-  reserva.value && !['cancelada', 'anulada', 'confirmada'].includes(reserva.value.estado) || reserva.value?.estado === 'rechazada'
+  reserva.value && ['pendiente_pago', 'pendiente_revision', 'confirmada', 'rechazada'].includes(reserva.value.estado)
 )
 
 async function cargarTodo() {
