@@ -55,8 +55,8 @@ watch(() => props.id, async () => {
     form.nombre = p.nombre
     form.descripcion = p.descripcion ?? ''
     form.duracion = p.duracion ?? ''
-    form.actividades = (p.actividades || []).map((a) => ({ id_actividad: a.id_actividad, descripcion: a.descripcion ?? '', orden: a.orden }))
-    form.servicios = (p.servicios || []).map((s) => ({ id_servicio: s.id_servicio, incluido: s.incluido, detalle: s.detalle ?? '' }))
+    form.actividades = (p.actividades || []).map((a) => ({ id_actividad: a.id_actividad, nombre: catalogoActividades.value.find(x=>x.id_actividad===a.id_actividad)?.nombre??a.nombre, descripcion: a.descripcion ?? '', orden: a.orden }))
+    form.servicios = (p.servicios || []).map((s) => ({ id_servicio: s.id_servicio, nombre: catalogoServicios.value.find(x=>x.id_servicio===s.id_servicio)?.nombre??s.nombre, incluido: s.incluido, detalle: s.detalle ?? '' }))
     if (form.id_departamento_destino) await cargarMunicipios()
     imagenesPaquete.value = await imagenesApi.porPaquete(props.id)
   }
@@ -76,12 +76,12 @@ async function cargarMunicipios(reset = false) {
 }
 
 function agregarActividad() {
-  form.actividades.push({ id_actividad: catalogoActividades.value[0]?.id_actividad || '', descripcion: '', orden: form.actividades.length + 1 })
+  form.actividades.push({ id_actividad: '', descripcion: '', orden: form.actividades.length + 1 })
 }
 function quitarActividad(i) { form.actividades.splice(i, 1) }
 
 function agregarServicio() {
-  form.servicios.push({ id_servicio: catalogoServicios.value[0]?.id_servicio || '', incluido: true, detalle: '' })
+  form.servicios.push({ id_servicio: '', incluido: true, detalle: '' })
 }
 function quitarServicio(i) { form.servicios.splice(i, 1) }
 
@@ -205,11 +205,7 @@ async function eliminarImagen(id) {
       <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
       <h2>Itinerario</h2>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
-        <select v-model="a.id_actividad">
-          <option value="">Crear nuevo</option>
-          <option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.id_actividad">{{ opt.nombre }}</option>
-        </select>
-        <input v-if="!a.id_actividad" v-model="a.nombre" placeholder="Nombre nuevo" required minlength="2" maxlength="150" />
+        <label>Nombre de actividad<input v-model="a.nombre" :list="'actividades-'+i" @input="a.id_actividad=catalogoActividades.find(x=>x.nombre.toLowerCase()===a.nombre.trim().toLowerCase())?.id_actividad||''" required minlength="2" maxlength="150"/><datalist :id="'actividades-'+i"><option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.nombre"/></datalist></label>
         <input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" />
         <input v-model.number="a.orden" type="number" min="1" max="100" style="width:80px" placeholder="Orden" />
         <button type="button" class="btn btn-quiet" @click="quitarActividad(i)">Quitar</button>
@@ -218,11 +214,7 @@ async function eliminarImagen(id) {
 
       <h2>Servicios</h2>
       <div v-for="(s, i) in form.servicios" :key="i" class="fila-dinamica">
-        <select v-model="s.id_servicio">
-          <option value="">Crear nuevo</option>
-          <option v-for="opt in catalogoServicios" :key="opt.id_servicio" :value="opt.id_servicio">{{ opt.nombre }}</option>
-        </select>
-        <input v-if="!s.id_servicio" v-model="s.nombre" placeholder="Nombre nuevo" required minlength="2" maxlength="150" />
+        <label>Nombre del servicio<input v-model="s.nombre" :list="'servicios-'+i" @input="s.id_servicio=catalogoServicios.find(x=>x.nombre.toLowerCase()===s.nombre.trim().toLowerCase())?.id_servicio||''" required minlength="2" maxlength="150"/><datalist :id="'servicios-'+i"><option v-for="opt in catalogoServicios" :key="opt.id_servicio" :value="opt.nombre"/></datalist></label>
         <label class="fila-dinamica__check">
           <input type="checkbox" v-model="s.incluido" /> Incluido
         </label>
@@ -254,7 +246,7 @@ async function eliminarImagen(id) {
       <button class="btn btn-ghost" style="margin-top:10px;" :disabled="!archivosNuevos.length" @click="subirImagenes">
         Subir imágenes seleccionadas
       </button>
-    </section>
+    <button class="btn btn-primary" @click="router.push('/empresa/paquetes/'+props.id+'/salidas')">Finalizar imágenes y programar salida</button></section>
   </div>
 </template>
 
