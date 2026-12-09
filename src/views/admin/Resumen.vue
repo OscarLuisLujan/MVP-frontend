@@ -6,6 +6,7 @@ import AlertaError from '../../components/AlertaError.vue'
 
 const datos=ref(null),error=ref(null),cargando=ref(false),fecha=ref('')
 const alertas=[
+  ['liquidaciones','Pagos pendientes a empresas','/admin/liquidaciones'],
   ['aprobaciones','Paquetes por aprobar','/admin/paquetes-pendientes'],
   ['comprobantes','Comprobantes por revisar','/admin/reservas'],
   ['devoluciones','Devoluciones pendientes','/admin/reservas'],
@@ -13,7 +14,7 @@ const alertas=[
 ]
 async function cargar(){
   cargando.value=true;error.value=null
-  try{datos.value=(await http.get('/reportes/resumen')).data}
+  try{const [a,b]=await Promise.all([http.get('/reportes/resumen'),http.get('/liquidaciones/pendientes')]);datos.value={...a.data,indicadores:{...a.data.indicadores,liquidaciones:b.data.total}}}
   catch(e){error.value=e}
   finally{cargando.value=false}
 }
@@ -57,7 +58,7 @@ function formatoDinero(valor){return Number(valor||0).toLocaleString('es-BO',{mi
     <div v-if="cargando&&!datos" class="resumen-espera">Consultando indicadores de la plataforma…</div>
 
     <template v-if="datos">
-      <section class="metricas" aria-label="Indicadores generales">
+      <RouterLink v-if="indicadores.liquidaciones" to="/admin/liquidaciones" class="card" style="display:block;padding:20px;margin-bottom:20px;border-left:5px solid #ED7B5F;color:var(--color-ink)"><strong>Atención: {{indicadores.liquidaciones}} pagos pendientes a empresas</strong><p>Revisa las salidas finalizadas y sus QR bancarios.</p></RouterLink><section class="metricas" aria-label="Indicadores generales">
         <div class="metrica"><span>Empresas activas</span><strong>{{indicadores.empresas??0}}</strong><small>Operadores registrados</small></div>
         <div class="metrica"><span>Reservas</span><strong>{{indicadores.reservas??0}}</strong><small>Registros acumulados</small></div>
         <div class="metrica"><span>Pendientes</span><strong>{{totalPendientes}}</strong><small>Acciones que requieren atención</small></div>
