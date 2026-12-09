@@ -1,11 +1,21 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import * as salidasApi from '../../api/salidas'
+import { horarios } from '../../api/catalogos'
+import { obtenerFichaPrivada } from '../../api/paquetes'
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
 
 const salidas = ref([])
+const agenda = ref([]), actividades = ref([]), salidaAgenda = ref(null), horarioId = ref(null), guardandoHorario = ref(false)
+const horario = reactive({id_paquete_actividad:'',hora_inicio:'',hora_fin:'',observaciones:''})
+function limpiarHorario(){horarioId.value=null;Object.assign(horario,{id_paquete_actividad:'',hora_inicio:'',hora_fin:'',observaciones:''})}
+async function abrirAgenda(id){salidaAgenda.value=id;limpiarHorario();agenda.value=[];error.value=null;try{const [a,p]=await Promise.all([horarios.porSalida(id),obtenerFichaPrivada(props.id)]);if(salidaAgenda.value!==id)return;agenda.value=a.items??a;actividades.value=p.actividades??p.paquete?.actividades??[]}catch(e){error.value=e}}
+function editarHorario(h){horarioId.value=h.id_horario;Object.assign(horario,{id_paquete_actividad:h.id_paquete_actividad,hora_inicio:String(h.hora_inicio).slice(0,5),hora_fin:String(h.hora_fin??'').slice(0,5),observaciones:h.observaciones??''})}
+async function guardarHorario(){guardandoHorario.value=true;error.value=null;try{const datos={hora_inicio:horario.hora_inicio,hora_fin:horario.hora_fin||undefined,observaciones:horario.observaciones};if(horarioId.value)await horarios.editar(horarioId.value,datos);else await horarios.crear({...datos,id_salida:Number(salidaAgenda.value),id_paquete_actividad:Number(horario.id_paquete_actividad)});await abrirAgenda(salidaAgenda.value)}catch(e){error.value=e}finally{guardandoHorario.value=false}}
+async function borrarHorario(h){if(!confirm('¿Eliminar horario?'))return;try{await horarios.eliminar(h.id_horario);await abrirAgenda(salidaAgenda.value)}catch(e){error.value=e}}
+
 const cargando = ref(true)
 const error = ref(null)
 const mensaje = ref(null)
@@ -133,6 +143,7 @@ async function cambiarEstado(id, estado) {
           <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
           <td><span class="badge">{{ s.estado }}</span></td>
           <td>
+            <button class="btn btn-ghost" @click="abrirAgenda(s.id_salida)">Horarios</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="editarSalida(s)">Editar</button>
             <button v-if="s.estado === 'programada'" class="btn btn-ghost" @click="cambiarEstado(s.id_salida, 'finalizada')">Finalizar</button>
             <button v-if="s.estado === 'programada'" class="btn btn-quiet" @click="cambiarEstado(s.id_salida, 'cancelada')">Cancelar</button>
@@ -140,6 +151,18 @@ async function cambiarEstado(id, estado) {
         </tr>
       </tbody>
     </table>
+<section v-if="salidaAgenda" class="card formulario-salida">
+<h2>Itinerario de salida #{{salidaAgenda}}</h2>
+<button class="btn btn-ghost" @click="salidaAgenda=null">Cerrar itinerario</button>
+<form @submit.prevent="guardarHorario">
+<div class="field"><label>Actividad</label><select v-model="horario.id_paquete_actividad" :disabled="!!horarioId" required><option value="" disabled>Seleccionar actividad</option><option v-for="a in actividades" :key="a.id_paquete_actividad" :value="a.id_paquete_actividad">{{a.nombre ?? a.actividad_nombre ?? a.nombre_actividad}}</option></select></div>
+<div class="formulario-salida__fila"><div class="field"><label>Inicio</label><input v-model="horario.hora_inicio" type="time" required/></div><div class="field"><label>Fin</label><input v-model="horario.hora_fin" type="time"/></div></div>
+<div class="field"><label>Observaciones</label><textarea v-model="horario.observaciones" maxlength="500"/></div>
+<button class="btn btn-primary" :disabled="guardandoHorario || (!!horario.hora_fin && horario.hora_fin<=horario.hora_inicio)">{{horarioId?'Guardar cambios':'Agregar horario'}}</button><button type="button" class="btn btn-ghost" @click="limpiarHorario">Limpiar</button>
+</form>
+<p v-if="!agenda.length">Todavía no hay horarios.</p>
+<article v-for="h in agenda" :key="h.id_horario" style="padding:12px 0"><strong>{{h.hora_inicio}} – {{h.hora_fin || 'Sin hora final'}} · {{h.actividad_nombre ?? h.nombre_actividad ?? h.nombre ?? h.id_paquete_actividad}}</strong><p>{{h.observaciones}}</p><button class="btn btn-ghost" @click="editarHorario(h)">Editar</button><button class="btn btn-quiet" @click="borrarHorario(h)">Eliminar</button></article>
+</section>
   </div>
 </template>
 
