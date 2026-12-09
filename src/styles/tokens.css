@@ -9,7 +9,10 @@
   --color-line: #D6D7C9;
   --color-carmin: #087F5B;
   --color-carmin-deep: #056344;
-  --color-oro: #C98A2E;
+  --color-oro: #925500;
+  --color-sol: #FFB703;
+  --color-coral: #F26440;
+  --color-lago: #007C9C;
   --color-titicaca: #2B6E63;
   --color-danger: #A52440;
   --color-warn: #C98A2E;
@@ -53,7 +56,7 @@ h3 { font-size: 1.2rem; }
 
 p { max-width: 62ch; }
 
-a { color: var(--color-danger); }
+a { color: var(--color-carmin-deep); text-underline-offset: 3px; }
 
 button, input, select, textarea { font-family: inherit; font-size: 1rem; }
 
@@ -128,7 +131,7 @@ button, input, select, textarea { font-family: inherit; font-size: 1rem; }
   margin-bottom: 16px;
   font-size: 0.94rem;
 }
-.alert.danger { background: rgba(165,36,64,0.07); border-color: rgba(165,36,64,0.3); color: var(--color-carmin-deep); }
+.alert.danger { background: rgba(165,36,64,0.07); border-color: rgba(165,36,64,0.3); color: var(--color-danger); }
 .alert.ok { background: rgba(43,110,99,0.08); border-color: rgba(43,110,99,0.3); color: var(--color-titicaca); }
 
 :focus-visible { outline: 2px solid var(--color-titicaca); outline-offset: 2px; }
@@ -141,7 +144,22 @@ button, input, select, textarea { font-family: inherit; font-size: 1rem; }
 input, textarea { caret-color: #28634d; }
 @media(max-width: 650px) { .container { padding-inline: 16px; } .field-fila, .formulario-salida__fila { grid-template-columns: 1fr !important; } .tabla { display: block; overflow-x: auto; } }
 
-.btn-primary { background: #087f5b; color: white; }
-.btn-primary:hover { background: #056344; }
+.btn-primary { background: var(--color-carmin); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--color-carmin-deep); }
 .btn-primary:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
 ::selection { background: #ffdf80; color: #163d35; }
+
+/* Shared controls for all role workspaces */
+.app-shell[data-role="empresa"] { --color-carmin: #00718B; --color-carmin-deep: #00566C; --color-bg: #F0F8FA; }
+.app-shell[data-role="superadmin"] { --color-carmin: #374E78; --color-carmin-deep: #26395D; --color-bg: #F3F5FA; }
+.app-shell { background: var(--color-bg); }
+form label { font-weight: 600; }
+form > label { display: flex; flex-direction: column; gap: 6px; margin-block: 12px; }
+form input:not([type=checkbox]):not([type=radio]), form select, form textarea { max-width:100%; min-width:0; border:1px solid var(--color-line); border-radius:8px; padding:10px 12px; color:var(--color-ink); background:#fff; }
+form textarea { min-height:90px; resize:vertical; }
+.btn { justify-content:center; min-height:44px; }
+.tabla { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; background:#fff; }
+.tabla th,.tabla td { padding:12px; text-align:left; border-bottom:1px solid var(--color-line); }
+.tabla th { background:#E9F2EE; font-size:.85rem; }
+.card h2 { margin-bottom:16px; }
+@media(max-width:650px){.container { width:100%; } .card { overflow-wrap:anywhere; } .tabla { max-width:100%; } }
