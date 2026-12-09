@@ -2,42 +2,42 @@
 :root { color-scheme: light; }
 html[data-theme="dark"] {
   color-scheme: dark;
-  --cui-body-bg: #081b2d;
+  --cui-body-bg: #191426;
   --cui-body-color: #eff7ff;
   --cui-border-color: #34566a;
   --cui-tertiary-bg: #18354a;
 }
-html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
+html[data-theme="dark"] body { background:#191426; color:#eff7ff; }
 
 /* Paleta luminosa: cielo eléctrico + lago + coral, con texto de alto contraste. */
 .app-shell:is([data-role="publico"],[data-role="viajero"]):not([data-theme="dark"]) {
-  --color-bg:#f0faff;
+  --color-bg:#faf7fc;
   --color-surface:#fff;
-  --color-ink:#102b41;
-  --color-ink-soft:#375469;
-  --color-line:#c9e1ec;
-  --color-carmin:#af2d25;
-  --color-carmin-deep:#841f1d;
-  --color-titicaca:#086594;
+  --color-ink:#352650;
+  --color-ink-soft:#66576f;
+  --color-line:#e3d9eb;
+  --color-carmin:#a82e68;
+  --color-carmin-deep:#79204d;
+  --color-titicaca:#7846a4;
   --color-sol:#ffd36a;
-  --role-tint:#d9f1ff;
-  --role-nav:#075a91;
+  --role-tint:#f0e4f8;
+  --role-nav:#7846a4;
   background:var(--color-bg);
 }
 
 /* Tema oscuro: superficies diferenciadas, sin invertir las fotografías. */
 .app-shell[data-theme="dark"] {
-  --color-bg:#081b2d;
-  --color-surface:#102e45;
+  --color-bg:#191426;
+  --color-surface:#292039;
   --color-ink:#f3f9ff;
-  --color-ink-soft:#c2d7e6;
-  --color-line:#35566c;
-  --color-carmin:#ff876c;
-  --color-carmin-deep:#ffad93;
-  --color-titicaca:#78cbf8;
-  --role-tint:#193d56;
-  --role-nav:#09283f;
-  --ui-field:#15374f;
+  --color-ink-soft:#d9cde4;
+  --color-line:#51405f;
+  --color-carmin:#ff9bc4;
+  --color-carmin-deep:#ffc2da;
+  --color-titicaca:#c5a5ef;
+  --role-tint:#38294d;
+  --role-nav:#30223f;
+  --ui-field:#322742;
   color:var(--color-ink);
   background:var(--color-bg);
 }
@@ -92,18 +92,18 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 .app-shell[data-theme="dark"] .btn-ghost,
 .app-shell[data-theme="dark"] .btn-quiet {background:transparent;color:var(--color-ink);border-color:var(--color-line)}
 .app-shell[data-theme="dark"] .site-header {
-  background:#0c263a !important;
+  background:#21182f !important;
   border-color:#2c4d62 !important;
   box-shadow:0 8px 30px rgba(0,0,0,.16) !important;
 }
 .app-shell[data-theme="dark"] .site-header :is(.marca,.nav-link,.btn-quiet){color:#f0f8ff}
 .app-shell[data-theme="dark"] .site-header .nav-link:hover {background:#1c4056 !important;color:#fff !important}
 .app-shell[data-theme="dark"] .site-header .nav-link.router-link-exact-active {background:#254b61 !important;color:#fff !important}
-.app-shell[data-theme="dark"] .site-footer {background:#061421 !important;color:#eaf7ff;border-color:#193a51}
+.app-shell[data-theme="dark"] .site-footer {background:#171020 !important;color:#eaf7ff;border-color:#193a51}
 .app-shell[data-theme="dark"] .site-footer a {color:#b5e7ff}
 .app-shell[data-theme="dark"] .site-footer p {color:#c5dce9}
 .app-shell[data-theme="dark"] .workspace-nav {background:var(--role-nav);border-color:var(--color-line)}
-.app-shell[data-theme="dark"] .workspace-nav a.router-link-exact-active {background:#e3f7ff;color:#102b41}
+.app-shell[data-theme="dark"] .workspace-nav a.router-link-exact-active {background:#e3f7ff;color:#352650}
 .app-shell[data-theme="dark"][data-role="empresa"] .workspace-nav a.router-link-exact-active {color:#0d4250}
 .app-shell[data-theme="dark"][data-role="superadmin"] .workspace-nav a.router-link-exact-active {color:#2b2852}
 .app-shell[data-theme="dark"] .badge {border-color:var(--color-line)}
@@ -141,7 +141,7 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 }
 .tema-switch::before {
   content:"";position:absolute;top:4px;left:4px;width:33px;height:33px;
-  border-radius:50%;background:#075a91;box-shadow:0 3px 9px rgba(5,40,66,.18);
+  border-radius:50%;background:#7846a4;box-shadow:0 3px 9px rgba(5,40,66,.18);
   transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .25s ease;
   z-index:-1;
 }
@@ -170,7 +170,7 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
  .tema-switch{width:44px;min-width:44px;height:44px;margin-left:0;border-radius:12px;justify-content:center}
  .tema-switch::before{display:none}
  .tema-switch__sol{display:none}
- .tema-switch__luna{color:#075a91}
+ .tema-switch__luna{color:#7846a4}
  .app-shell[data-theme="dark"] .tema-switch__sol{display:block;color:#ffce67}
  .app-shell[data-theme="dark"] .tema-switch__luna{display:none}
  .app-shell[data-theme="dark"] .menu-toggle {background:#183b50;color:#eaf8ff;border-color:#527083}
@@ -189,7 +189,7 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
   color:var(--color-ink);
 }
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap{
-  background:linear-gradient(115deg,#bceeff 0%,#65c4f5 52%,#ffda82 100%);
+  background:linear-gradient(115deg,#eee1fa 0%,#f3b3ce 52%,#ffc568 100%);
   background-size:190% 190%;
   overflow:hidden;
 }
@@ -200,11 +200,11 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::after {
   background:radial-gradient(circle,rgba(0,116,191,.25),transparent 70%);
 }
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion h1 {color:#102f48}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion em {color:#a32920}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion p {color:#173b54}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .enlace {color:#7d1c1b}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .detalle-linea {background:#ed4a36;height:6px;width:88px}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion h1 {color:#352650}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion em {color:#92285f}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .introduccion p {color:#4e3b61}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .enlace {color:#79204d}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .detalle-linea {background:#c43d79;height:6px;width:88px}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .portada{
   box-shadow:0 26px 58px rgba(9,66,104,.24);
 }
@@ -227,7 +227,7 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 }
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button {background:var(--color-surface);color:var(--color-ink);border-color:var(--color-line)}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button:hover {background:var(--role-tint);border-color:#0f78ae}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {background:#07679d;color:white;border-color:#07679d}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {background:#7846a4;color:white;border-color:#7846a4}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .resultados h2,
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje h3 {color:var(--color-ink)}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .resultados p,
@@ -240,13 +240,13 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
  transition:border-color .25s ease,background-color .25s ease;
 }
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .foto::after {border-color:rgba(255,255,255,.62);background-color:rgba(255,255,255,.06)}
-.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .flecha {background:#07679d;border-color:#07679d;color:#fff}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .viaje:hover .flecha {background:#7846a4;border-color:#7846a4;color:#fff}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .pie {border-color:var(--color-line)}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .esqueleto {color:var(--color-ink-soft)}
 
 /* Tema oscuro del catálogo: mantiene la fuerza del azul sin degradar la lectura. */
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap {
-  background:linear-gradient(115deg,#0b314f 0%,#145b86 49%,#275774 76%,#745338 100%);
+  background:linear-gradient(115deg,#352650 0%,#633b80 49%,#873c70 76%,#704052 100%);
   background-size:190% 190%;
 }
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .apertura-wrap::before {opacity:.18}
@@ -258,9 +258,9 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada figcaption {background:#10334a}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada figcaption a {color:#f1faff}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .portada-texto {background:linear-gradient(120deg,#0e4f76,#6c4c48);color:#fff}
-.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda {background:#102e45}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda {background:#292039}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda input,
-.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda select {background:#15374f!important}
+.app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .busqueda select {background:#322742!important}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button {background:#12344b}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button:hover {background:#22536e;border-color:#76c4eb}
 .app-shell[data-theme="dark"]:is([data-role="publico"],[data-role="viajero"]) .destinos button.activo {background:#ffb765;color:#132b40;border-color:#ffb765}
@@ -319,13 +319,13 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
 /* Ajuste de contraste final para acciones principales en modo claro. */
 .app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-primary,
 .app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-nav{
-  background:#af2d25!important;
-  border-color:#af2d25!important;
+  background:#a82e68!important;
+  border-color:#a82e68!important;
   color:white!important;
 }
 .app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-primary:hover:not(:disabled),
 .app-shell[data-theme="light"]:is([data-role="publico"],[data-role="viajero"]) .btn-nav:hover:not(:disabled){
-  background:#841f1d!important;border-color:#841f1d!important;
+  background:#79204d!important;border-color:#79204d!important;
 }
 /* View Transitions es progresivo: navegadores sin soporte cambian normalmente. */
 @media(prefers-reduced-motion:no-preference){
@@ -346,3 +346,47 @@ html[data-theme="dark"] body { background:#081b2d; color:#eff7ff; }
   .app-shell .apertura-wrap,.app-shell .portada,.app-shell .viaje,
   .app-shell .introduccion h1,.app-shell .introduccion p{animation:none!important}
 }
+
+/* Identidad Horizonte Andino: una escala para todos los roles y componentes. */
+:root{--font-body:"Plus Jakarta Sans",system-ui,sans-serif;--font-display:var(--font-body);--color-bg:#faf7fc;--color-surface:#fff;--color-ink:#352650;--color-ink-soft:#66576f;--color-line:#e3d9eb;--color-carmin:#a82e68;--color-carmin-deep:#79204d;--color-titicaca:#7846a4;--cui-font-sans-serif:var(--font-body);--cui-primary:#a82e68;--cui-primary-rgb:168,46,104}
+.app-shell[data-role][data-theme]{--font-body:"Plus Jakarta Sans",system-ui,sans-serif;--font-display:var(--font-body);--color-bg:#faf7fc;--color-surface:#fff;--color-ink:#352650;--color-ink-soft:#66576f;--color-line:#e3d9eb;--color-carmin:#a82e68!important;--color-carmin-deep:#79204d!important;--color-titicaca:#7846a4;--role-tint:#f0e4f8;--role-nav:#352650;--container-w:1280px;background:var(--color-bg)!important;color:var(--color-ink);font-family:var(--font-body)}
+.app-shell[data-role][data-theme="dark"]{--color-bg:#191426;--color-surface:#292039;--color-ink:#f7efff;--color-ink-soft:#d9cde4;--color-line:#51405f;--color-carmin:#ff9bc4!important;--color-carmin-deep:#ffc2da!important;--role-tint:#38294d;--role-nav:#30223f;--ui-field:#322742}
+.app-shell[data-role][data-theme] :is(h1,h2,h3,h4,.marca){font-family:var(--font-body)!important;letter-spacing:-.025em;color:var(--color-ink)}
+.app-shell[data-role][data-theme] h1{font-size:2rem!important;font-weight:750;line-height:1.2}
+.app-shell[data-role][data-theme] h2{font-size:1.5rem!important;font-weight:700;line-height:1.3}
+.app-shell[data-role][data-theme] h3{font-size:1.125rem!important;font-weight:700;line-height:1.4}
+.app-shell[data-role][data-theme] .introduccion h1{font-size:clamp(3rem,5vw,4rem)!important;line-height:1.1!important}
+.app-shell[data-role][data-theme] .introduccion em{font-family:inherit!important;font-style:normal;color:var(--color-carmin)}
+.app-shell[data-role][data-theme] :is(button,input,select,textarea,label,.nav-link,.btn,.pie strong,.portada-texto span){font-family:var(--font-body)!important}
+.app-shell[data-role][data-theme] :is(label,.btn,.nav-link){font-size:.875rem}
+.app-shell[data-role][data-theme] .btn-primary{--cui-btn-bg:var(--color-carmin);--cui-btn-border-color:var(--color-carmin);--cui-btn-hover-bg:var(--color-carmin-deep);background:var(--color-carmin)!important;border-color:var(--color-carmin)!important;color:white!important}
+.app-shell[data-role][data-theme="dark"] .btn-primary{color:#24142e!important}
+.app-shell[data-role][data-theme] .site-header{background:var(--color-surface)!important;border-top:0;border-bottom:1px solid var(--color-line)!important}
+.app-shell[data-role][data-theme] .site-header__inner{min-height:80px;gap:16px}
+.app-shell[data-role][data-theme] .marca{font-size:1.2rem;font-weight:800}
+.app-shell[data-role][data-theme] .nav-link{color:var(--color-ink)!important}
+.app-shell[data-role][data-theme] .nav-link.router-link-exact-active,.app-shell[data-role][data-theme] .nav-link:hover{background:var(--role-tint)!important;color:var(--color-carmin)!important}
+.app-shell[data-role][data-theme] .site-footer{background:#352650!important;color:#fff!important}
+.app-shell[data-role][data-theme] .site-footer :is(a,p,strong){color:#f4e9fc!important}
+.app-shell[data-role][data-theme] .workspace-nav{background:var(--role-nav)!important;color:white}
+.app-shell[data-role][data-theme] .workspace-inner a.router-link-exact-active{background:#f0e4f8;color:#352650!important}
+.app-shell[data-role][data-theme] .card{background:var(--color-surface);border:1px solid var(--color-line);border-radius:16px;box-shadow:0 4px 18px #35265008}
+.app-shell[data-role][data-theme] .tabla{background:var(--color-surface);border-color:var(--color-line);font-size:.875rem}
+.app-shell[data-role][data-theme] .tabla th{background:var(--role-tint);color:var(--color-ink);font-weight:700}
+.app-shell[data-role][data-theme] .tabla td{color:var(--color-ink);border-color:var(--color-line)}
+.app-shell[data-role][data-theme] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--color-surface)!important;color:var(--color-ink)!important;border-color:var(--color-line)!important;border-radius:10px;min-height:44px}
+.app-shell[data-role][data-theme] .contenido-panel>.container{padding-inline:24px}
+.app-shell[data-role][data-theme] .contenedor-auth{max-width:none;background:linear-gradient(125deg,var(--role-tint),var(--color-bg));min-height:65vh;align-items:center}
+.app-shell[data-role][data-theme] .panel-auth{border-top:4px solid var(--color-carmin);box-shadow:0 16px 48px #35265015}
+.app-shell[data-role][data-theme] .apertura-wrap{background:linear-gradient(120deg,#eee1fa,#f3b3ce,#ffc568);background-size:190% 190%}
+.app-shell[data-role][data-theme="dark"] .apertura-wrap{background:linear-gradient(120deg,#352650,#633b80,#704052);background-size:190% 190%}
+.app-shell[data-role][data-theme] .introduccion :is(h1,p){color:var(--color-ink)}
+.app-shell[data-role][data-theme] .viaje .ubicacion{color:var(--color-carmin)}
+.app-shell[data-role][data-theme] .destinos button.activo{background:var(--color-carmin);border-color:var(--color-carmin);color:white}
+.app-shell[data-role][data-theme="dark"] .destinos button.activo{color:#24142e}
+.app-shell[data-role][data-theme] .foto,.app-shell[data-role][data-theme] .galeria__sin-imagen{background:var(--role-tint)}
+.app-shell[data-role][data-theme] .pasos .actual{color:var(--color-carmin);border-color:var(--color-carmin)}
+html[data-theme="dark"]{--cui-body-bg:#191426;--cui-body-color:#f7efff;--cui-border-color:#51405f;--cui-tertiary-bg:#322742}
+html[data-theme="dark"] .modal-content{background:#292039;color:#f7efff;border-color:#51405f}
+html[data-theme="dark"] .modal-header,html[data-theme="dark"] .modal-footer{border-color:#51405f}
+@media(max-width:800px){.app-shell[data-role][data-theme] .contenido-panel>.container{padding-inline:16px}.app-shell[data-role][data-theme] .introduccion h1{font-size:clamp(2.6rem,9vw,3.5rem)!important}.app-shell[data-role][data-theme] .nav-principal--abierta{background:var(--color-surface)}}
