@@ -137,6 +137,7 @@ async function subirImagenes() {
     await imagenesApi.subir(props.id, archivosNuevos.value, { esPortada: imagenesPaquete.value.length === 0 })
     imagenesPaquete.value = await imagenesApi.porPaquete(props.id)
     archivosNuevos.value = []
+    mensaje.value = 'Fotografías guardadas correctamente.'
   } catch (e) {
     error.value = e
   }
@@ -203,11 +204,11 @@ async function eliminarImagen(id) {
         <div class="field"><label for="municipio-origen">Municipio de origen (opcional)</label><select id="municipio-origen" v-model="form.id_municipio_origen"><option value="">Sin especificar</option><option v-for="m in municipiosOrigen" :key="m.id_municipio" :value="m.id_municipio">{{ m.nombre }}</option></select></div>
       </div>
       <div class="field"><label for="direccion-origen">Dirección de partida</label><input id="direccion-origen" v-model="form.direccion_origen" required minlength="3" maxlength="255" /></div>
-      <h2>Itinerario</h2>
+      <h2>Actividades del viaje</h2><p>Escribe el nombre o selecciona una sugerencia existente. Los horarios se asignan después, para cada fecha de viaje.</p>
       <div v-for="(a, i) in form.actividades" :key="i" class="fila-dinamica">
         <label>Nombre de actividad<input v-model="a.nombre" :list="'actividades-'+i" @input="a.id_actividad=catalogoActividades.find(x=>x.nombre.toLowerCase()===a.nombre.trim().toLowerCase())?.id_actividad||''" required minlength="2" maxlength="150"/><datalist :id="'actividades-'+i"><option v-for="opt in catalogoActividades" :key="opt.id_actividad" :value="opt.nombre"/></datalist></label>
-        <input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" />
-        <input v-model.number="a.orden" type="number" min="1" max="100" style="width:80px" placeholder="Orden" />
+        <label>Descripción de actividad (opcional)<input v-model="a.descripcion" maxlength="500" placeholder="Descripción en este paquete" /></label>
+        <label>Orden de actividad<input v-model.number="a.orden" type="number" min="1" max="100" style="width:80px" placeholder="Orden" /></label>
         <button type="button" class="btn btn-quiet" @click="quitarActividad(i)">Quitar</button>
       </div>
       <button type="button" class="btn btn-ghost" @click="agregarActividad">+ Añadir actividad</button>
@@ -218,7 +219,7 @@ async function eliminarImagen(id) {
         <label class="fila-dinamica__check">
           <input type="checkbox" v-model="s.incluido" /> Incluido
         </label>
-        <input v-model="s.detalle" maxlength="500" placeholder="Detalle" />
+        <label>Detalle del servicio (opcional)<input v-model="s.detalle" maxlength="500" placeholder="Detalle" /></label>
         <button type="button" class="btn btn-quiet" @click="quitarServicio(i)">Quitar</button>
       </div>
       <button type="button" class="btn btn-ghost" @click="agregarServicio">+ Añadir servicio</button>
@@ -237,16 +238,16 @@ async function eliminarImagen(id) {
           <img :src="urlArchivo(img.ruta_imagen)" :alt="img.descripcion || ''" />
           <span v-if="img.es_portada" class="badge ok">Portada</span>
           <button v-else type="button" class="btn btn-ghost" @click="actualizarImagen(img, { es_portada: true })">Usar como portada</button>
-          <input v-model="img.descripcion" maxlength="255" placeholder="Descripción" aria-label="Descripción de imagen" />
+          <label>Descripción de imagen<input v-model="img.descripcion" maxlength="255" placeholder="Descripción" aria-label="Descripción de imagen" /></label>
           <button type="button" class="btn btn-ghost" @click="actualizarImagen(img, { descripcion: img.descripcion || '' })">Guardar descripción</button>
           <button class="btn btn-quiet" @click="eliminarImagen(img.id_imagen)">Eliminar</button>
         </div>
       </div>
-      <input type="file" multiple accept="image/*" @change="seleccionarImagenes" />
+      <label>Seleccionar fotografías del viaje<input type="file" multiple accept="image/*" @change="seleccionarImagenes" /></label>
       <button class="btn btn-ghost" style="margin-top:10px;" :disabled="!archivosNuevos.length" @click="subirImagenes">
         Subir imágenes seleccionadas
       </button>
-    <button class="btn btn-primary" @click="router.push('/empresa/paquetes/'+props.id+'/salidas')">Finalizar imágenes y programar salida</button></section>
+    <button class="btn btn-primary" :disabled="archivosNuevos.length>0" @click="router.push('/empresa/paquetes/'+props.id+'/salidas')">Finalizar imágenes y continuar a fechas y horarios</button></section>
   </div>
 </template>
 
