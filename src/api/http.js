@@ -52,7 +52,9 @@ http.interceptors.response.use(
 export function urlArchivo(rutaRelativa) {
   if (!rutaRelativa) return null
   if (/^https?:\/\//.test(rutaRelativa)) return rutaRelativa
-  const limpio = rutaRelativa.replace(/^\/+/, '')
+  const normalizada = String(rutaRelativa).replace(/\\/g, '/')
+  const indice = normalizada.lastIndexOf('/uploads/')
+  const limpio = (indice >= 0 ? normalizada.slice(indice) : normalizada).replace(/^\/+/, '')
   return `${SERVER_ORIGIN}/${limpio}`
 }
 
