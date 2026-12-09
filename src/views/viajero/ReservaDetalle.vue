@@ -8,6 +8,7 @@ import {soporte} from '../../api/catalogos'
 import {useRouter} from 'vue-router'
 const router=useRouter()
 const qrPago=ref(null)
+import AvisoExito from '../../components/AvisoExito.vue'
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
@@ -70,7 +71,7 @@ async function cargarTodo() {
 }
 
 async function guardarContacto() {
-  try { await reservasApi.editarContacto(props.id, { nombre_contacto: reserva.value.nombre_contacto, telefono_contacto: reserva.value.telefono_contacto || '', observaciones: reserva.value.observaciones || '' }); await cargarTodo() } catch(e) { error.value = e }
+  try { await reservasApi.editarContacto(props.id, { nombre_contacto: reserva.value.nombre_contacto, telefono_contacto: reserva.value.telefono_contacto || '', observaciones: reserva.value.observaciones || '' }); await cargarTodo(); mensajeAccion.value='Datos actualizados.' } catch(e) { error.value = e }
 }
 async function guardarParticipante(p) {
   try { await reservasApi.participantes.editar(p.id_participante, { nombres:p.nombres, apellidos:p.apellidos, documento_identidad:p.documento_identidad || '', telefono:p.telefono || '', ...(p.correo ? {correo:p.correo}: {}) }); await cargarTodo() } catch(e) { error.value = e }
@@ -139,7 +140,7 @@ async function cancelarReserva() {
         </span>
       </div>
 
-      <p v-if="mensajeAccion" class="alert ok">{{ mensajeAccion }}</p>
+      <AvisoExito :mensaje="mensajeAccion||''"/>
 
       <div class="reserva-detalle__layout">
         <div>
@@ -159,7 +160,7 @@ async function cancelarReserva() {
 <label>Nombre <input v-model="reserva.nombre_contacto" required minlength="2" maxlength="150" /></label>
 <label>Teléfono <input v-model="reserva.telefono_contacto" maxlength="30" /></label>
 <label>Observaciones <textarea v-model="reserva.observaciones" maxlength="1000" /></label>
-<button class="btn btn-primary">Guardar contacto</button>
+<button class="btn btn-primary">Guardar y finalizar contacto</button>
 </form>
 <section v-if="participantes.length" class="card seccion">
             <h2>Participantes</h2>
@@ -173,7 +174,7 @@ async function cancelarReserva() {
 <label>Documento <input v-model="p.documento_identidad" maxlength="30" /></label>
 <label>Teléfono <input v-model="p.telefono" maxlength="30" /></label>
 <label>Correo <input v-model="p.correo" type="email" /></label>
-<button class="btn btn-ghost">Guardar participante</button>
+<button class="btn btn-ghost">Guardar cambios del participante</button>
 </form>
               </li>
             </ul>
