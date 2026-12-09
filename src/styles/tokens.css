@@ -189,3 +189,69 @@ form textarea { min-height:90px; resize:vertical; }
 /* Portal turístico: cielo, arcilla y sal */
 .app-shell:is([data-role="publico"],[data-role="viajero"]){--color-bg:#fff;--color-surface:#fff;--color-ink:#203b50;--color-ink-soft:#526371;--color-line:#dce3e8;--color-carmin:#b83b27;--color-carmin-deep:#94301f;--color-sol:#f5a64a;--color-titicaca:#276e94;--role-tint:#edf5fa;--role-nav:#203b50;--font-display:"Public Sans","Segoe UI",sans-serif;--container-w:1320px;color:var(--color-ink)}
 .app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header{border-top:0;border-bottom:1px solid #e4e9ed;background:white}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-header__inner{height:auto;min-height:80px}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-footer{background:#203b50;color:#fff;margin-top:0;padding:42px 0}.app-shell:is([data-role="publico"],[data-role="viajero"]) .site-footer a{color:#fff}.app-shell:is([data-role="publico"],[data-role="viajero"]) .marca{font-weight:750;letter-spacing:-.025em}.app-shell:is([data-role="publico"],[data-role="viajero"]) .nav-link{color:#203b50}.app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-primary{border-radius:10px}.app-shell:is([data-role="publico"],[data-role="viajero"]) ::selection{background:#fbd8c8;color:#203b50}
+
+/* Sistema visual viajero: editorial cálido con tintas del altiplano. */
+.app-shell:is([data-role="publico"],[data-role="viajero"]){
+  --font-display:"Fraunces",Georgia,serif;
+  --font-body:"DM Sans","Segoe UI",sans-serif;
+  --color-bg:#fcf9f4;
+  --color-surface:#fff;
+  --color-ink:#193348;
+  --color-ink-soft:#4b6070;
+  --color-line:#dce5e9;
+  --color-carmin:#ac3d2a;
+  --color-carmin-deep:#832d20;
+  --role-tint:#eef5f8;
+  --role-nav:#193348;
+  --container-w:1280px;
+  color:var(--color-ink);
+  background:var(--color-bg);
+  font-family:var(--font-body);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) h1,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) h2 {
+  font-family:var(--font-display);
+  font-weight:600;
+  letter-spacing:-.027em;
+  line-height:1.1;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) h3{
+  font-family:var(--font-body);
+  font-weight:700;
+  letter-spacing:-.015em;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) p{line-height:1.65}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-primary{
+  background:#ac3d2a;
+  border-color:#ac3d2a;
+  color:white;
+  border-radius:10px;
+  font-family:var(--font-body);
+  font-weight:700;
+  transition:background-color .2s ease,box-shadow .25s ease,transform .2s ease;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) .btn-primary:hover:not(:disabled){
+  background:#832d20;
+  border-color:#832d20;
+  box-shadow:0 8px 22px rgba(131,45,32,.18);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) :focus-visible{
+  outline:3px solid #276e94;
+  outline-offset:3px;
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) input,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) select,
+.app-shell:is([data-role="publico"],[data-role="viajero"]) textarea{
+  font-family:var(--font-body);
+}
+.app-shell:is([data-role="publico"],[data-role="viajero"]) ::selection{
+  background:#f4cfbf;
+  color:#193348;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell:is([data-role="publico"],[data-role="viajero"]) *{
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
