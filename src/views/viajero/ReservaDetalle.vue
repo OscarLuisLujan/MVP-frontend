@@ -3,7 +3,11 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import * as reservasApi from '../../api/reservas'
 import * as pagosApi from '../../api/pagos'
 import { ESTADOS_RESERVA } from '../../api/reservas'
-import http from '../../api/http'
+import http, {urlArchivo} from '../../api/http'
+import {soporte} from '../../api/catalogos'
+import {useRouter} from 'vue-router'
+const router=useRouter()
+const qrPago=ref(null)
 import AlertaError from '../../components/AlertaError.vue'
 
 const props = defineProps({ id: { type: [String, Number], required: true } })
@@ -19,14 +23,8 @@ const mensajeAccion = ref(null)
 
 const archivo = reactive({ comprobante: null })
 
-const porcentajeConfigurado = Number(import.meta.env.VITE_ANTICIPO_PORCENTAJE || '')
-const montoAnticipo = ref('')
-const anticipoEsperado = computed(() => {
-  if (!reserva.value || !Number.isFinite(porcentajeConfigurado) || porcentajeConfigurado <= 0 || porcentajeConfigurado > 1) return null
-  return (Number(reserva.value.precio_total) * porcentajeConfigurado).toFixed(2)
-})
-const montoValido = computed(()=>Number.isFinite(Number(montoAnticipo.value)) && Number(montoAnticipo.value)>0 && Number(montoAnticipo.value)<=Number(reserva.value?.precio_total))
-
+const anticipoEsperado = computed(()=>reserva.value?.monto_anticipo ?? null)
+const montoValido = computed(()=>Number(anticipoEsperado.value)>0)
 const puedeSubirComprobante = computed(() =>
   reserva.value && ['pendiente_pago', 'rechazada'].includes(reserva.value.estado)
 )
@@ -42,7 +40,7 @@ async function cargarTodo() {
   error.value = null
   try {
     reserva.value = await reservasApi.obtener(props.id)
-    if (!montoAnticipo.value && anticipoEsperado.value) montoAnticipo.value = anticipoEsperado.value
+    try {qrPago.value=(await soporte.listarActivos()).find(x=>x.tipo==='qr_pago')?.valor??null}catch(e){error.value=e}
     try {
       participantes.value = await reservasApi.participantes.porReserva(props.id)
     } catch (e) {
@@ -94,12 +92,12 @@ async function enviarComprobante() {
   try {
     await pagosApi.registrarAnticipo({
       id_reserva: reserva.value.id_reserva,
-      monto: Number(montoAnticipo.value).toFixed(2),
+      monto: Number(anticipoEsperado.value).toFixed(2),
       comprobante: archivo.comprobante,
     })
     mensajeAccion.value = 'Comprobante enviado. Quedará en revisión administrativa.'
     archivo.comprobante = null
-    await cargarTodo()
+    await router.push('/')
   } catch (e) {
     error.value = e
   } finally {
@@ -189,14 +187,11 @@ async function cancelarReserva() {
             <p>
               Adjunta el comprobante del anticipo. El servidor valida el importe según su configuración vigente.
             </p>
-            <p v-if="anticipoEsperado">Importe orientativo según la configuración del portal: <strong>Bs {{anticipoEsperado}}</strong> ({{porcentajeConfigurado*100}} %).</p>
-            <p v-else>Consulta el importe vigente con soporte antes de realizar el pago.</p>
-            <div class="field"><label for="monto-anticipo">Importe del comprobante (Bs)</label><input id="monto-anticipo" v-model="montoAnticipo" type="number" min="0.01" :max="Number(reserva.precio_total)" step="0.01" required/></div>
-            <input type="file" accept="image/*,application/pdf" @change="seleccionarArchivo" />
+            <p>Anticipo a pagar: <strong>Bs {{anticipoEsperado ?? 'No disponible'}}</strong></p><img v-if="qrPago" :src="urlArchivo(qrPago)" alt="QR oficial de pago" style="width:240px;max-width:100%"/><p v-else class="alert danger">El QR de pago no está configurado. Contacta con soporte antes de pagar.</p><label for="comprobante">Comprobante de pago</label><input id="comprobante" type="file" accept="image/*,application/pdf" @change="seleccionarArchivo" />
             <button
               class="btn btn-primary"
               style="margin-top:14px;"
-              :disabled="!archivo.comprobante || !montoValido || accionando"
+              :disabled="!archivo.comprobante || !montoValido || !qrPago || accionando"
               @click="enviarComprobante"
             >
               {{ accionando ? 'Enviando…' : 'Enviar comprobante' }}
@@ -221,7 +216,7 @@ async function cancelarReserva() {
         </div>
 
         <aside class="card seccion acciones">
-          <h2>Acciones</h2>
+          <h2>Acciones</h2><button class="btn btn-primary" @click="router.push('/')">Finalizar y explorar destinos</button>
           <button
             v-if="puedeCancelar"
             class="btn btn-ghost"
