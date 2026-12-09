@@ -148,10 +148,11 @@ async function aplicarEstado(id, estado) {
     <p v-if="cargando">Cargando…</p>
     <table v-else class="tabla">
       <thead>
-        <tr><th>Fecha</th><th>Precio</th><th>Cupos</th><th>Estado</th><th>Resumen financiero</th><th>Acciones</th></tr>
+        <tr><th>N.º</th><th>Referencia</th><th>Fecha</th><th>Precio</th><th>Cupos</th><th>Estado</th><th>Resumen financiero</th><th>Acciones</th></tr>
       </thead>
       <tbody>
-        <tr v-for="s in salidas" :key="s.id_salida">
+        <tr v-for="(s,i) in salidas" :key="s.id_salida">
+<td>{{ i+1}}</td><td>SAL-{{String(s.id_salida).padStart(6,'0')}}</td>
           <td>{{ s.fecha_salida }} · {{ s.hora_salida }}</td>
           <td>Bs {{ s.precio }}</td>
           <td>{{ s.cupos_disponibles ?? '—' }} / {{ s.capacidad_maxima }}</td>
