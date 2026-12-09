@@ -100,7 +100,7 @@ function irAReservar(idSalida) {
           <section v-if="paquete.actividades?.length" class="paquete-detalle__seccion">
             <h2>Itinerario</h2>
             <ol class="lista-itinerario">
-              <li v-for="a in paquete.actividades" :key="a.id_actividad">{{ a.descripcion || a.nombre }}</li>
+              <li v-for="a in paquete.actividades" :key="a.id_actividad"><strong>{{a.nombre}}</strong><p v-if="a.descripcion">{{a.descripcion}}</p></li>
             </ol>
           </section>
 
@@ -112,7 +112,7 @@ function irAReservar(idSalida) {
                 <h3>Incluido</h3>
                 <ul>
                   <li v-for="s in paquete.servicios.filter((s) => s.incluido)" :key="'i' + s.id_servicio">
-                    {{ s.detalle || s.nombre }}
+                    <strong>{{s.nombre}}</strong><p v-if="s.detalle">{{s.detalle}}</p>
                   </li>
                 </ul>
               </div>
@@ -120,7 +120,7 @@ function irAReservar(idSalida) {
                 <h3>No incluido</h3>
                 <ul>
                   <li v-for="s in paquete.servicios.filter((s) => !s.incluido)" :key="'n' + s.id_servicio">
-                    {{ s.detalle || s.nombre }}
+                    <strong>{{s.nombre}}</strong><p v-if="s.detalle">{{s.detalle}}</p>
                   </li>
                 </ul>
               </div>
@@ -190,4 +190,4 @@ function irAReservar(idSalida) {
 .lista-salidas__item { padding-top: 14px; border-top: 1px solid var(--color-line); display: flex; flex-direction: column; gap: 10px; }
 .lista-salidas__item:first-child { padding-top: 0; border-top: none; }
 .lista-salidas__detalle { margin: 2px 0 0; color: var(--color-ink-soft); font-size: 0.88rem; }
-</style>
+.paquete-detalle__seccion{padding:28px;border:1px solid var(--color-line);border-radius:18px;background:var(--color-surface);margin:28px 0}.lista-itinerario{list-style:none;counter-reset:actividad;padding:0}.lista-itinerario li{counter-increment:actividad;position:relative;padding:18px 12px 18px 60px;border-bottom:1px solid var(--color-line)}.lista-itinerario li::before{content:counter(actividad,decimal-leading-zero);position:absolute;left:0;top:16px;background:#373768;color:white;border-radius:12px;padding:10px;font-weight:700}.lista-itinerario strong{display:block;font-size:1.12rem;color:var(--color-ink)}.lista-itinerario p,.servicios li p{margin:7px 0 0;color:var(--color-ink-soft);line-height:1.65}.galeria__principal{border-radius:22px;overflow:hidden}.panel-salidas{padding:24px}.lista-salidas__item{padding:16px 0;border-bottom:1px solid var(--color-line)}</style>
